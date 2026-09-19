@@ -27,6 +27,10 @@ export interface PlannedNotification {
   deepLink: string;
   /** Identity of the *event*, so the same one is never raised twice. */
   dedupeKey: string;
+  /** When this should first become visible. Omitted means now - only
+   *  reminders (src/lib/engines/reminders.ts, via the daily cron) set this
+   *  explicitly; commitment notifications never do and are unaffected. */
+  scheduledAt?: string;
 }
 
 /** How far ahead a bill is worth mentioning. */
