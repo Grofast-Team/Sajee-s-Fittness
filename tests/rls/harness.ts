@@ -170,6 +170,7 @@ export const OWNER_TABLES = [
   'session_feedback',
   'skill_unlocks',
   'user_categories',
+  'reminder_rules',
   'user_habits',
   'habit_checkins',
   'coach_threads',
