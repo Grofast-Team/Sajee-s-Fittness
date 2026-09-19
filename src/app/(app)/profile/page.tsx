@@ -15,10 +15,11 @@ export const metadata = { title: 'Profile — FitCoach' };
  * toggle, per design spec section 11; their visibility is computed from
  * their parent everywhere else in the app.
  *
- * Reminders, Checklist and Cycle are listed - the registry says they
- * exist - but rendered as Unavailable rather than a working switch, since
- * their pages do not exist until later sub-phases. A switch with nowhere
- * to go would be worse than not listing them at all.
+ * Checklist and Cycle are listed - the registry says they exist - but
+ * rendered as Unavailable rather than a working switch, since their pages
+ * do not exist until their own sub-phases (4c, 4d). Reminders got its page
+ * in 4b, so it now gets a real switch too. A switch with nowhere to go
+ * would be worse than not listing a category at all.
  */
 export default async function ProfilePage() {
   let enabled = new Set<string>();
@@ -65,7 +66,7 @@ export default async function ProfilePage() {
                 );
               }
 
-              const hasPage = c.key === 'money';
+              const hasPage = c.key === 'money' || c.key === 'reminders';
               if (!hasPage) {
                 return (
                   <li key={c.key}>
