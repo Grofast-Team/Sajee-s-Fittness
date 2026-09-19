@@ -3,6 +3,7 @@ import { createServiceClient, serviceRoleConfigured } from '@/lib/supabase/servi
 import { monthWindow } from '@/lib/engines/money';
 import { summariseCommitments, type Commitment } from '@/lib/engines/commitments';
 import { planCommitmentNotifications } from '@/lib/engines/notify';
+import { planReminderNotifications, type ReminderRule } from '@/lib/engines/reminders';
 
 /**
  * The daily job: raise anything that needs saying today.
@@ -149,8 +150,75 @@ export async function GET(request: Request) {
       else raised += inserted?.length ?? 0;
     }
 
-    console.log(`daily job: ${scanned} users scanned, up to ${raised} notifications raised`);
-    return NextResponse.json({ ok: true, scanned, raised });
+    /*
+     * Reminders: a separate pass, not merged into the loop above. That loop
+     * only iterates users who have commitments - a user with reminders but
+     * no commitments would otherwise never be scanned at all.
+     */
+    let remindersScanned = 0;
+    let remindersRaised = 0;
+
+    const { data: ruleRows } = await supabase
+      .from('reminder_rules')
+      .select('id, user_id, label, remind_at')
+      .eq('active', true);
+
+    const rulesByUser = new Map<string, ReminderRule[]>();
+    for (const row of ruleRows ?? []) {
+      const userId = row.user_id as string;
+      const list = rulesByUser.get(userId) ?? [];
+      list.push({
+        id: row.id as string,
+        label: row.label as string,
+        remindAt: (row.remind_at as string).slice(0, 5),
+      });
+      rulesByUser.set(userId, list);
+    }
+
+    for (const [userId, rules] of rulesByUser) {
+      remindersScanned += 1;
+
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('timezone')
+        .eq('user_id', userId)
+        .maybeSingle();
+
+      const planned = planReminderNotifications(rules, profile?.timezone ?? 'Asia/Kolkata', today);
+      if (planned.length === 0) continue;
+
+      const { data: inserted, error: reminderError } = await supabase
+        .from('notifications')
+        .upsert(
+          planned.map((p) => ({
+            user_id: userId,
+            kind: 'reminder',
+            title: p.label,
+            body: 'A reminder you set is due.',
+            deep_link: '/reminders',
+            dedupe_key: p.dedupeKey,
+            scheduled_at: p.scheduledAt,
+            status: 'scheduled',
+          })),
+          { onConflict: 'user_id,dedupe_key', ignoreDuplicates: true },
+        )
+        .select('id');
+
+      if (reminderError) console.error('reminder insert failed', userId, reminderError);
+      else remindersRaised += inserted?.length ?? 0;
+    }
+
+    console.log(
+      `daily job: ${scanned} users scanned, up to ${raised} notifications raised; ` +
+        `${remindersScanned} users with active reminders, up to ${remindersRaised} reminders raised`,
+    );
+    return NextResponse.json({
+      ok: true,
+      scanned,
+      raised,
+      remindersScanned,
+      remindersRaised,
+    });
   } catch (error) {
     console.error('daily job failed', error);
     return NextResponse.json({ error: 'The daily job failed.' }, { status: 500 });
