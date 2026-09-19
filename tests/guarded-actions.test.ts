@@ -27,6 +27,8 @@ const GUARDED_SITES: { file: string; exportName: string }[] = [
   { file: 'src/lib/actions/session.ts', exportName: 'saveFitnessAssessment' },
   { file: 'src/lib/actions/steps-sync.ts', exportName: 'syncStepSegments' },
   { file: 'src/lib/actions/weekly-review.ts', exportName: 'reviewMyPlan' },
+  { file: 'src/lib/actions/reminders.ts', exportName: 'createReminder' },
+  { file: 'src/lib/actions/reminders.ts', exportName: 'setReminderActive' },
 ];
 
 /** Extracts one exported async function's body, from its `export async
@@ -59,6 +61,12 @@ describe('guarded fitness actions', () => {
   it('deleteFoodLog stays ungated - deleting an existing entry must not require an enabled category', () => {
     const source = readFileSync('src/lib/actions/food.ts', 'utf-8');
     const body = functionBody(source, 'deleteFoodLog');
+    expect(body).not.toContain('requireCategoryEnabled(');
+  });
+
+  it('deleteReminder stays ungated - deleting an existing reminder must not require an enabled category', () => {
+    const source = readFileSync('src/lib/actions/reminders.ts', 'utf-8');
+    const body = functionBody(source, 'deleteReminder');
     expect(body).not.toContain('requireCategoryEnabled(');
   });
 });
