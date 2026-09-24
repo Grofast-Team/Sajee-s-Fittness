@@ -29,6 +29,7 @@ const GUARDED_SITES: { file: string; exportName: string }[] = [
   { file: 'src/lib/actions/weekly-review.ts', exportName: 'reviewMyPlan' },
   { file: 'src/lib/actions/reminders.ts', exportName: 'createReminder' },
   { file: 'src/lib/actions/reminders.ts', exportName: 'setReminderActive' },
+  { file: 'src/app/api/coach/route.ts', exportName: 'POST' },
 ];
 
 /** Extracts one exported async function's body, from its `export async
