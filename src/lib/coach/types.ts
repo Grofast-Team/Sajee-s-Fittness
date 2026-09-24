@@ -20,6 +20,12 @@ export type CoachAnswer =
       allergen: string;
     }
   | {
+      kind: 'diet_conflict';
+      food: string;
+      /** The user's diet pattern as stored, e.g. 'vegetarian' or 'vegan'. */
+      diet: string;
+    }
+  | {
       kind: 'food_options';
       options: {
         name: string;

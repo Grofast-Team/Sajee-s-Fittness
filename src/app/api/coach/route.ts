@@ -9,7 +9,7 @@ import { buildCoachContext, COACH_SYSTEM, COACH_INTENT_SYSTEM } from '@/lib/ai/p
 import { coachIntentSchema, coachReplySchema } from '@/lib/ai/schemas';
 import { safetyReply } from '@/lib/coach/safety-responses';
 import { describeCoachAnswer } from '@/lib/coach/describe-answer';
-import { canIEatX } from '@/lib/coach/can-i-eat-x';
+import { canIEatX, conflictsWithDiet } from '@/lib/coach/can-i-eat-x';
 import { firstAllergyMatch } from '@/lib/coach/allergy-match';
 import { swapIngredient, type SubstituteCandidate } from '@/lib/coach/swap-ingredient';
 import { timeBoxedWorkout } from '@/lib/coach/time-boxed-workout';
@@ -36,20 +36,43 @@ interface FoodRow {
   allergens: string[];
   contains_dairy: boolean;
   contains_egg: boolean;
+  is_vegetarian: boolean;
+  is_vegan: boolean;
 }
 
-async function findFood(supabase: Supabase, name: string): Promise<FoodRow | null> {
-  const { data: matches } = await supabase.rpc('search_foods', { q: name, max_results: 1 });
-  const id = (matches as { id: string }[] | null)?.[0]?.id;
-  if (!id) return null;
+/**
+ * Resolve a food name to one row.
+ *
+ * A generic name can match several foods ("biryani" only aliases to chicken
+ * biryani today), so when a diet is given the best-ranked match that suits
+ * it wins over a better-ranked one that does not. If nothing in the top few
+ * suits the diet, the top match is returned anyway and canIEatX reports the
+ * conflict as diet_conflict rather than silently saying yes.
+ */
+async function findFood(supabase: Supabase, name: string, diet?: string): Promise<FoodRow | null> {
+  const { data: matches } = await supabase.rpc('search_foods', { q: name, max_results: diet ? 5 : 1 });
+  const ids = ((matches as { id: string }[] | null) ?? []).map((m) => m.id);
+  if (ids.length === 0) return null;
 
   const { data } = await supabase
     .from('foods')
-    .select('id, name, kcal_per_100g, protein_per_100g, default_serving_g, allergens, contains_dairy, contains_egg')
-    .eq('id', id)
-    .maybeSingle();
+    .select(
+      'id, name, kcal_per_100g, protein_per_100g, default_serving_g, allergens, contains_dairy, contains_egg, is_vegetarian, is_vegan',
+    )
+    .in('id', ids);
 
-  return (data as FoodRow) ?? null;
+  const rows = ((data ?? []) as FoodRow[])
+    .slice()
+    .sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+  if (rows.length === 0) return null;
+
+  if (diet) {
+    const suits = rows.find(
+      (r) => !conflictsWithDiet(diet, { isVegetarian: r.is_vegetarian, isVegan: r.is_vegan }),
+    );
+    if (suits) return suits;
+  }
+  return rows[0];
 }
 
 export async function POST(request: Request) {
@@ -112,7 +135,7 @@ export async function POST(request: Request) {
   try {
     switch (intent.intent) {
       case 'can_i_eat_x': {
-        const food = intent.foodName ? await findFood(supabase, intent.foodName) : null;
+        const food = intent.foodName ? await findFood(supabase, intent.foodName, ctx.diet) : null;
         answer = food
           ? canIEatX({
               food: {
@@ -123,9 +146,12 @@ export async function POST(request: Request) {
                 allergens: food.allergens ?? [],
                 containsDairy: food.contains_dairy === true,
                 containsEgg: food.contains_egg === true,
+                isVegetarian: food.is_vegetarian === true,
+                isVegan: food.is_vegan === true,
               },
               remainingKcal: ctx.remainingKcal,
               userAllergies: ctx.allergies,
+              userDiet: ctx.diet,
             })
           : { kind: 'unavailable', reason: `I don't have "${intent.foodName ?? 'that'}" in the food database yet.` };
         break;
@@ -164,9 +190,7 @@ export async function POST(request: Request) {
             containsEgg: sub.contains_egg === true,
           });
           if (allergen) return false;
-          if (ctx.diet === 'vegetarian' && sub.is_vegetarian === false) return false;
-          if (ctx.diet === 'vegan' && sub.is_vegan === false) return false;
-          return true;
+          return !conflictsWithDiet(ctx.diet, { isVegetarian: sub.is_vegetarian, isVegan: sub.is_vegan });
         });
 
         answer = swapIngredient({

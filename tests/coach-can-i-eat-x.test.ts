@@ -10,9 +10,24 @@ const base: CanIEatXInput = {
     allergens: ['dairy'],
     containsDairy: true,
     containsEgg: false,
+    isVegetarian: true,
+    isVegan: false,
   },
   remainingKcal: 900,
   userAllergies: [],
+  userDiet: 'non_vegetarian',
+};
+
+const chickenBiryani: CanIEatXInput['food'] = {
+  name: 'Chicken biryani',
+  kcalPer100g: 180,
+  proteinPer100g: 8,
+  defaultServingG: 250,
+  allergens: ['dairy'],
+  containsDairy: true,
+  containsEgg: false,
+  isVegetarian: false,
+  isVegan: false,
 };
 
 describe('canIEatX', () => {
@@ -78,5 +93,25 @@ describe('canIEatX', () => {
       expect(answer.food).toBe('Egg, boiled');
       expect(answer.allergen).toBe('egg');
     }
+  });
+
+  it('flags a diet conflict for a vegetarian asking about a non-vegetarian food', () => {
+    const answer = canIEatX({ ...base, food: chickenBiryani, userDiet: 'vegetarian' });
+    expect(answer).toEqual({ kind: 'diet_conflict', food: 'Chicken biryani', diet: 'vegetarian' });
+  });
+
+  it('flags a diet conflict for a vegan asking about a vegetarian but not vegan food', () => {
+    const answer = canIEatX({ ...base, userDiet: 'vegan' });
+    expect(answer).toEqual({ kind: 'diet_conflict', food: 'Masala dosa', diet: 'vegan' });
+  });
+
+  it('does not flag a diet conflict when the food suits the diet', () => {
+    expect(canIEatX({ ...base, userDiet: 'vegetarian' }).kind).toBe('single_food');
+    expect(canIEatX({ ...base, food: chickenBiryani, userDiet: 'non_vegetarian' }).kind).toBe('single_food');
+  });
+
+  it('reports the allergy, not the diet, when a food conflicts on both', () => {
+    const answer = canIEatX({ ...base, food: chickenBiryani, userDiet: 'vegetarian', userAllergies: ['milk'] });
+    expect(answer.kind).toBe('allergy_conflict');
   });
 });

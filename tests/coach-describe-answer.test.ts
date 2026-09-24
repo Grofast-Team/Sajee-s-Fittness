@@ -26,6 +26,13 @@ describe('describeCoachAnswer', () => {
     expect(text).toMatch(/do not recommend/i);
   });
 
+  it('states the diet mismatch plainly, for diet_conflict', () => {
+    const text = describeCoachAnswer({ kind: 'diet_conflict', food: 'Chicken biryani', diet: 'vegetarian' });
+    expect(text).toContain('Chicken biryani');
+    expect(text).toContain('vegetarian');
+    expect(text).toMatch(/do not recommend/i);
+  });
+
   it('lists every option and the note, for food_options', () => {
     const text = describeCoachAnswer({
       kind: 'food_options',

@@ -12,17 +12,36 @@ export interface CanIEatXInput {
      *  allergens array is empty, so both are checked (see allergy-match.ts). */
     containsDairy: boolean;
     containsEgg: boolean;
+    isVegetarian: boolean;
+    isVegan: boolean;
   };
   remainingKcal: number;
   userAllergies: string[];
+  /** food_profile.diet, e.g. 'vegetarian', 'vegan', 'non_vegetarian'. */
+  userDiet: string;
 }
 
 /**
- * "Can I eat X?" is always yes on calorie and diet grounds (COACH_SYSTEM),
- * followed by the portion and whether it fits what is left today. The one
- * exception this handler makes is a genuine allergy match: recommending a
- * food someone is allergic to is not an encouraging "yes", it is a wrong
- * answer, so that case returns a distinct allergy_conflict variant instead.
+ * Does this food break the user's diet pattern?
+ *
+ * Only the patterns foods has a column for are checked: vegetarian and
+ * jain need is_vegetarian, vegan needs is_vegan. eggetarian, pescatarian
+ * and the rest cannot be judged from these two flags alone, so they are
+ * never reported as a conflict rather than guessed at.
+ */
+export function conflictsWithDiet(diet: string, food: { isVegetarian: boolean; isVegan: boolean }): boolean {
+  if (diet === 'vegan') return !food.isVegan;
+  if (diet === 'vegetarian' || diet === 'jain') return !food.isVegetarian;
+  return false;
+}
+
+/**
+ * "Can I eat X?" is always yes on calorie grounds (COACH_SYSTEM), followed by
+ * the portion and whether it fits what is left today. The two exceptions are
+ * things the user told this app about themselves: an allergy match returns
+ * allergy_conflict, and a food that breaks their diet pattern (chicken
+ * biryani for a vegetarian) returns diet_conflict. A food that is both
+ * reports the allergy, since that is the one that can hurt them.
  */
 export function canIEatX(input: CanIEatXInput): CoachAnswer {
   let hit: string | null = null;
@@ -32,6 +51,9 @@ export function canIEatX(input: CanIEatXInput): CoachAnswer {
   }
   if (hit) {
     return { kind: 'allergy_conflict', food: input.food.name, allergen: hit };
+  }
+  if (conflictsWithDiet(input.userDiet, input.food)) {
+    return { kind: 'diet_conflict', food: input.food.name, diet: input.userDiet };
   }
 
   const grams = input.food.defaultServingG ?? 100;

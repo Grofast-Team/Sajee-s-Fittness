@@ -23,6 +23,12 @@ export function describeCoachAnswer(answer: CoachAnswer): string {
         'Do not recommend it - say so, and suggest they ask for a substitute instead.'
       );
 
+    case 'diet_conflict':
+      return (
+        `${answer.food} does not fit this user's ${answer.diet} diet. ` +
+        'Do not recommend it - say so, and suggest they ask for a version that fits their diet instead.'
+      );
+
     case 'food_options':
       return (
         answer.options

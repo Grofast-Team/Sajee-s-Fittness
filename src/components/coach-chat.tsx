@@ -115,15 +115,23 @@ function renderAnswerCard(answer: CoachAnswer | null) {
     case 'single_food':
       return (
         <dl className="space-y-1 rounded-[10px] p-3" style={{ background: 'var(--bg)' }}>
+          {row('Food', answer.name as string)}
           {row('Portion', `${answer.grams as number} g`)}
           {row('Energy', `${answer.kcal as number} kcal`)}
           {row('Protein', `${answer.proteinG as number} g`)}
+          {row('Today', answer.fitsRemaining ? "Fits in what's left today" : "Goes over what's left today")}
         </dl>
       );
     case 'allergy_conflict':
       return (
         <Alert tone="error">
           {answer.food as string} contains {answer.allergen as string}, which is on your allergy list.
+        </Alert>
+      );
+    case 'diet_conflict':
+      return (
+        <Alert tone="error">
+          {answer.food as string} does not fit your {(answer.diet as string).replace('_', ' ')} diet.
         </Alert>
       );
     case 'food_options':
