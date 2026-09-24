@@ -4,11 +4,12 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 /**
  * /api/coach, end to end, against the live Supabase project.
  *
- * This is the one test in `npm test` that talks to a real database, and it
- * exists because the route's most important branch - safety interception
- * after the second model call - had never executed in any form. Everything
- * here is real except two things that have no stand-in outside a deployed
- * Next.js request:
+ * It exists because the route's most important branch - safety interception
+ * after the second model call - had never executed in any form. Like
+ * tests/rls/, it needs a real database, so it is excluded from the default
+ * `npm test` run (see vitest.config.mts) and runs separately via
+ * `npm run test:coach-route`. Everything here is real except two things
+ * that have no stand-in outside a deployed Next.js request:
  * - `ai`'s generateObject (no AI Gateway key in dev), faked with canned
  *   objects so the classify and framing calls are deterministic;
  * - the cookie-based session bootstrap in `@/lib/supabase/server`, replaced

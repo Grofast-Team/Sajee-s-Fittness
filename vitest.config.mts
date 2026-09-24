@@ -6,9 +6,10 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['tests/**/*.test.ts'],
-    // The RLS suite needs a live Supabase project and real credentials, so it
-    // is run separately via `npm run test:rls`. Keeping it out of the default
-    // run means `npm test` stays fast, offline and deterministic.
-    exclude: ['tests/rls/**'],
+    // The RLS suite and the coach route's live end-to-end test both need a
+    // real Supabase project and real credentials, so they run separately via
+    // `npm run test:rls` / `npm run test:coach-route`. Keeping them out of
+    // the default run means `npm test` stays fast, offline and deterministic.
+    exclude: ['tests/rls/**', 'tests/coach-route.test.ts'],
   },
 });
