@@ -7,7 +7,7 @@ import { requireCategoryEnabled } from '@/lib/data/categories';
 import { getCoachContext } from '@/lib/data/coach';
 import { buildCoachContext, COACH_SYSTEM, COACH_INTENT_SYSTEM } from '@/lib/ai/prompts';
 import { coachIntentSchema, coachReplySchema } from '@/lib/ai/schemas';
-import { safetyReply } from '@/lib/coach/safety-responses';
+import { finalizeCoachResponse } from '@/lib/coach/finalize-response';
 import { describeCoachAnswer } from '@/lib/coach/describe-answer';
 import { canIEatX, conflictsWithDiet } from '@/lib/coach/can-i-eat-x';
 import { firstAllergyMatch } from '@/lib/coach/allergy-match';
@@ -356,21 +356,5 @@ export async function POST(request: Request) {
     );
   }
 
-  if (reply.safetyConcern !== 'none') {
-    return NextResponse.json({
-      reply: safetyReply(reply.safetyConcern),
-      answer: null,
-      safetyConcern: reply.safetyConcern,
-      suggestedActions: [],
-      rememberedFacts: [],
-    });
-  }
-
-  return NextResponse.json({
-    reply: reply.reply,
-    answer,
-    safetyConcern: 'none',
-    suggestedActions: reply.suggestedActions,
-    rememberedFacts: reply.rememberedFacts,
-  });
+  return NextResponse.json(finalizeCoachResponse(reply, answer));
 }
