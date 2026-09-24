@@ -117,6 +117,15 @@ export async function POST(request: Request) {
   }
 
   const ctx = await getCoachContext();
+  // A signed-in user with no active plan gets the sample profile from
+  // getDayView(). Nothing the coach computes from it would be about them, so
+  // it does not answer at all (design spec, "Degradation").
+  if (ctx.isSample) {
+    return NextResponse.json(
+      { error: 'sample_data', message: 'Finish setting up your plan before chatting with the coach.' },
+      { status: 409 },
+    );
+  }
   const grounding = buildCoachContext(ctx);
 
   let intent;

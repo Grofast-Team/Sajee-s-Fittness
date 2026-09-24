@@ -46,11 +46,25 @@ export default async function CoachPage() {
       />
 
       <div className="space-y-4 lg:space-y-5">
-        {aiConfigured ? (
+        {aiConfigured && !day.isSample ? (
           <Panel>
             <Section title="Ask the coach">
               <CoachChat prompts={PROMPTS} />
             </Section>
+          </Panel>
+        ) : aiConfigured ? (
+          // The figures on this page are the sample profile until setup is
+          // finished. The chat would answer from them as if they were the
+          // user's own, so it stays off rather than coaching on invented data.
+          <Panel>
+            <Unavailable
+              title="The chat coach unlocks when your plan is ready"
+              detail={
+                'Right now this page is showing a sample profile, not yours, and the coach will ' +
+                'not answer from numbers that are not about you. Finish setting up your plan and ' +
+                'it will switch on here.'
+              }
+            />
           </Panel>
         ) : (
           <Panel>

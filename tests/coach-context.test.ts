@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildCoachContext, type CoachContext } from '@/lib/ai/prompts';
 
 const base: CoachContext = {
+  isSample: false,
   displayName: 'Sajee',
   goal: 'Lose fat steadily',
   targetKcal: 1800,

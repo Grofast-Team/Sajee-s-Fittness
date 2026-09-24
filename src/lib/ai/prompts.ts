@@ -153,6 +153,12 @@ Never shame. If it was a hard week, say so plainly and make next week smaller.
  * which is what makes "never state a number you were not given" enforceable.
  */
 export interface CoachContext {
+  /**
+   * True when getDayView() fell back to the sample profile (no active plan
+   * yet). A routing signal, never rendered into the prompt: /api/coach
+   * refuses to answer from sample data at all (design spec, "Degradation").
+   */
+  isSample: boolean;
   displayName: string;
   goal: string;
   targetKcal: number;

@@ -64,6 +64,7 @@ export async function getCoachContext(): Promise<CoachContext> {
   }
 
   return {
+    isSample: day.isSample,
     displayName: day.displayName,
     goal,
     targetKcal: day.targetKcal,
