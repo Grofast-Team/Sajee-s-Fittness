@@ -148,6 +148,22 @@ export interface CoachContext {
   activeSafetyNotes: { code: string; guidance: string }[];
   weightTrendMessage: string;
   localTime: string;
+  /** Present only when the user has Money set up; omitted, the coach says nothing about it. */
+  money?: {
+    monthLabel: string;
+    daysLeft: number;
+    spent: string;
+    limit: string;
+    left: string;
+    freeAfterCommitments: string;
+    setAside: string;
+    savingsGoals: { label: string; saved: string; target: string; message: string }[];
+  };
+  /** Present only when the user tracks kitchen inventory. */
+  kitchen?: {
+    items: { label: string; onHand: string; state: string }[];
+    note: string;
+  };
 }
 
 export function buildCoachContext(ctx: CoachContext): string {
@@ -180,6 +196,29 @@ export function buildCoachContext(ctx: CoachContext): string {
     for (const note of ctx.activeSafetyNotes) {
       lines.push(`- ${note.code}: ${note.guidance}`);
     }
+  }
+
+  if (ctx.money) {
+    const m = ctx.money;
+    lines.push('', `THIS MONEY-MONTH (${m.monthLabel}, ${m.daysLeft} days left)`);
+    lines.push(`- Spent: ${m.spent} of ${m.limit}`);
+    lines.push(`- Left: ${m.left}`);
+    lines.push(`- Free after commitments: ${m.freeAfterCommitments}`);
+    lines.push(`- Set aside: ${m.setAside}`);
+    if (m.savingsGoals.length > 0) {
+      lines.push('- Savings goals:');
+      for (const goal of m.savingsGoals) {
+        lines.push(`  - ${goal.label}: ${goal.saved} of ${goal.target} - ${goal.message}`);
+      }
+    }
+  }
+
+  if (ctx.kitchen) {
+    lines.push('', 'IN THE KITCHEN');
+    for (const item of ctx.kitchen.items) {
+      lines.push(`- ${item.label}: ${item.onHand} (${item.state})`);
+    }
+    lines.push(ctx.kitchen.note);
   }
 
   return lines.join('\n');
