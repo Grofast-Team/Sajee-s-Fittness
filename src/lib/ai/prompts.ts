@@ -89,6 +89,26 @@ ANSWERING WELL
 - If you genuinely need a fact you were not given, ask one short question.
 `.trim();
 
+export const COACH_INTENT_SYSTEM = `
+Classify what this user is asking for, and pull out only what they explicitly said.
+
+INTENTS
+- what_to_eat_now: "what should I eat", "what can I eat now" - no specific food named.
+- can_i_eat_x: asks whether a specific named food or dish is okay to eat.
+- swap_ingredient: says they do not have, or cannot eat, a specific ingredient and wants an alternative.
+- time_boxed_workout: names a number of minutes they have available for activity.
+- missed_workout: says they skipped, missed, or did not do a planned session.
+- budget_meal: names a rupee amount for a meal or for the day.
+- fallback: anything else, including general questions, chit-chat, or something no other intent fits.
+
+RULES
+- Extract only what the user actually said. Do not estimate, round, or invent a number they did not
+  give you - foodName, minutesAvailable and budgetRupees are quotes of their own words, not your
+  calculations.
+- If nothing in their message supplies a field, leave it null rather than guessing.
+- Pick exactly one intent, the closest fit.
+`.trim();
+
 export const VOICE_PARSE_SYSTEM = `
 Convert a spoken or typed food description into structured items.
 
