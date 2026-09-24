@@ -1,5 +1,6 @@
-import { Alert, Panel, PageHeader, Section, Unavailable } from '@/components/ui';
+import { Panel, PageHeader, Section, Unavailable } from '@/components/ui';
 import { SampleBanner } from '@/components/sample-banner';
+import { CoachChat } from '@/components/coach-chat';
 import { getDayView } from '@/lib/data/day';
 import { aiConfigured } from '@/lib/config';
 
@@ -47,27 +48,8 @@ export default async function CoachPage() {
       <div className="space-y-4 lg:space-y-5">
         {aiConfigured ? (
           <Panel>
-            <Section title="What you can ask">
-              {/* Rendered as a list rather than buttons: there is no chat
-                  endpoint behind them yet, and a control that looks pressable
-                  but does nothing is worse than an honest example. */}
-              <ul className="flex flex-wrap gap-2">
-                {PROMPTS.map((p) => (
-                  <li
-                    key={p}
-                    className="rounded-full px-3 py-2 text-sm"
-                    style={{ background: 'var(--primary-light)', color: 'var(--primary-dark)' }}
-                  >
-                    {p}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-4">
-                <Alert tone="info" title="The conversation is not wired up yet">
-                  An AI provider is configured, but there is no chat endpoint behind these prompts
-                  so far. The answers below come from the calculation engines and are live now.
-                </Alert>
-              </div>
+            <Section title="Ask the coach">
+              <CoachChat prompts={PROMPTS} />
             </Section>
           </Panel>
         ) : (
