@@ -8,6 +8,8 @@ const base: CanIEatXInput = {
     proteinPer100g: 4.2,
     defaultServingG: 150,
     allergens: ['dairy'],
+    containsDairy: true,
+    containsEgg: false,
   },
   remainingKcal: 900,
   userAllergies: [],
@@ -53,5 +55,28 @@ describe('canIEatX', () => {
   it('does not flag a conflict for an allergy the food does not contain', () => {
     const answer = canIEatX({ ...base, userAllergies: ['peanut'] });
     expect(answer.kind).toBe('single_food');
+  });
+
+  it('catches dairy through contains_dairy when the allergens array is empty (the seeded masala dosa row)', () => {
+    const answer = canIEatX({
+      ...base,
+      food: { ...base.food, allergens: [], containsDairy: true },
+      userAllergies: ['milk'],
+    });
+    expect(answer.kind).toBe('allergy_conflict');
+    if (answer.kind === 'allergy_conflict') expect(answer.allergen).toBe('dairy');
+  });
+
+  it('catches a plural the user typed ("eggs") against the singular tag', () => {
+    const answer = canIEatX({
+      ...base,
+      food: { ...base.food, name: 'Egg, boiled', allergens: ['egg'], containsDairy: false, containsEgg: true },
+      userAllergies: ['eggs'],
+    });
+    expect(answer.kind).toBe('allergy_conflict');
+    if (answer.kind === 'allergy_conflict') {
+      expect(answer.food).toBe('Egg, boiled');
+      expect(answer.allergen).toBe('egg');
+    }
   });
 });

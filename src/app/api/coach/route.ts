@@ -10,6 +10,7 @@ import { coachIntentSchema, coachReplySchema } from '@/lib/ai/schemas';
 import { safetyReply } from '@/lib/coach/safety-responses';
 import { describeCoachAnswer } from '@/lib/coach/describe-answer';
 import { canIEatX } from '@/lib/coach/can-i-eat-x';
+import { firstAllergyMatch } from '@/lib/coach/allergy-match';
 import { swapIngredient, type SubstituteCandidate } from '@/lib/coach/swap-ingredient';
 import { timeBoxedWorkout } from '@/lib/coach/time-boxed-workout';
 import { missedWorkoutAnswer } from '@/lib/coach/missed-workout';
@@ -32,6 +33,8 @@ interface FoodRow {
   protein_per_100g: number;
   default_serving_g: number | null;
   allergens: string[];
+  contains_dairy: boolean;
+  contains_egg: boolean;
 }
 
 async function findFood(supabase: Supabase, name: string): Promise<FoodRow | null> {
@@ -41,7 +44,7 @@ async function findFood(supabase: Supabase, name: string): Promise<FoodRow | nul
 
   const { data } = await supabase
     .from('foods')
-    .select('id, name, kcal_per_100g, protein_per_100g, default_serving_g, allergens')
+    .select('id, name, kcal_per_100g, protein_per_100g, default_serving_g, allergens, contains_dairy, contains_egg')
     .eq('id', id)
     .maybeSingle();
 
@@ -117,6 +120,8 @@ export async function POST(request: Request) {
                 proteinPer100g: Number(food.protein_per_100g),
                 defaultServingG: food.default_serving_g == null ? null : Number(food.default_serving_g),
                 allergens: food.allergens ?? [],
+                containsDairy: food.contains_dairy === true,
+                containsEgg: food.contains_egg === true,
               },
               remainingKcal: ctx.remainingKcal,
               userAllergies: ctx.allergies,
@@ -133,12 +138,40 @@ export async function POST(request: Request) {
         }
         const { data: subRows } = await supabase
           .from('ingredient_substitutions')
-          .select('ratio, reason, note, substitute:substitute_id(name)')
+          .select(
+            'ratio, reason, note, substitute:substitute_id(name, allergens, contains_dairy, contains_egg, is_vegetarian, is_vegan)',
+          )
           .eq('food_id', original.id);
+
+        type SubstituteRow = {
+          name: string;
+          allergens: string[] | null;
+          contains_dairy: boolean;
+          contains_egg: boolean;
+          is_vegetarian: boolean;
+          is_vegan: boolean;
+        };
+        // A substitute is only offered if the user could actually eat it.
+        // swapIngredient() itself stays diet- and allergy-agnostic; the
+        // route hands it only candidates that already pass both checks.
+        const safeRows = (subRows ?? []).filter((r) => {
+          const sub = r.substitute as unknown as SubstituteRow | null;
+          if (!sub) return false;
+          const allergen = firstAllergyMatch(ctx.allergies, {
+            allergens: sub.allergens ?? [],
+            containsDairy: sub.contains_dairy === true,
+            containsEgg: sub.contains_egg === true,
+          });
+          if (allergen) return false;
+          if (ctx.diet === 'vegetarian' && sub.is_vegetarian === false) return false;
+          if (ctx.diet === 'vegan' && sub.is_vegan === false) return false;
+          return true;
+        });
+
         answer = swapIngredient({
           originalName: original.name,
-          candidates: (subRows ?? []).map((r) => ({
-            substituteName: (r.substitute as unknown as { name: string } | null)?.name ?? 'an alternative',
+          candidates: safeRows.map((r) => ({
+            substituteName: (r.substitute as unknown as SubstituteRow).name,
             ratio: Number(r.ratio),
             reason: r.reason as SubstituteCandidate['reason'],
             note: (r.note as string | null) ?? null,
@@ -204,7 +237,7 @@ export async function POST(request: Request) {
         let query = supabase
           .from('foods')
           .select(
-            'name, kcal_per_100g, protein_per_100g, default_serving_g, typical_cost_per_100g, allergens, is_vegetarian, is_vegan, food_state',
+            'name, kcal_per_100g, protein_per_100g, default_serving_g, typical_cost_per_100g, allergens, contains_dairy, contains_egg, is_vegetarian, is_vegan, food_state',
           )
           .eq('is_public', true)
           .neq('food_state', 'raw')
@@ -216,7 +249,11 @@ export async function POST(request: Request) {
         const candidates = (foodRows ?? [])
           .filter(
             (f) =>
-              !ctx.allergies.some((a) => ((f.allergens as string[]) ?? []).some((x) => x.toLowerCase() === a.toLowerCase())),
+              firstAllergyMatch(ctx.allergies, {
+                allergens: (f.allergens as string[] | null) ?? [],
+                containsDairy: f.contains_dairy === true,
+                containsEgg: f.contains_egg === true,
+              }) === null,
           )
           .map((f) => ({
             name: f.name as string,
