@@ -1,12 +1,18 @@
 import { CAPABILITIES } from '@/lib/engines/safety';
+import { EQUIPMENT_IMPLIES, type Equipment, type Impact } from '@/lib/engines/video-recommendation';
 import type { CoachAnswer } from './types';
 
 export interface WorkoutCandidate {
   name: string;
   minutes: number;
   focus: string;
-  hasHighImpact: boolean;
+  /** The highest impact level of any exercise in the session. */
+  impactLevel: Impact;
   apartmentFriendly: boolean;
+  /** workouts.equipment - what the session needs. */
+  equipment: string;
+  /** Union of every exercise's contraindications in the session. */
+  contraindications: string[];
 }
 
 export interface TimeBoxedWorkoutInput {
@@ -14,21 +20,42 @@ export interface TimeBoxedWorkoutInput {
   candidates: WorkoutCandidate[];
   /** From restrictionsFrom() over this user's open safety_flags rows. */
   restrictions: Set<string>;
+  /** lifestyle.equipment - what the user actually has. */
+  userEquipment: string;
+  /** lifestyle.injuries. */
+  userInjuries: string[];
+  /** lifestyle.avoid_jumping - upstairs flat, thin floors. */
+  avoidJumping?: boolean;
 }
 
 /**
- * "I only have 15 minutes" must never trade safety for fitting the clock -
- * a high-impact suggestion for someone with a HIGH_INTENSITY restriction is
- * excluded outright, even when it is the only candidate that fits the time
- * given (design spec: "the exact failure that metadata was added to
- * prevent"). Apartment-friendliness is a soft preference, not a hard
- * exclusion, since most of this audience is at home but not all of it.
+ * "I only have 15 minutes" must never trade safety for fitting the clock.
+ *
+ * The hard filters mirror recommendSession() in
+ * src/lib/engines/video-recommendation.ts exactly, because this is the same
+ * decision made from a different screen and the two must not disagree:
+ * - contraindications matched case-insensitively against the user's injuries;
+ * - a HIGH_INTENSITY restriction keeps only none/low impact work (not merely
+ *   "not high"), even when that leaves nothing that fits the time given
+ *   (design spec: "the exact failure that metadata was added to prevent");
+ * - avoid-jumping excludes anything not apartment-friendly;
+ * - equipment via the shared EQUIPMENT_IMPLIES table.
+ *
+ * Without avoid-jumping set, apartment-friendliness is a soft preference, not
+ * a hard exclusion, since most of this audience is at home but not all of it.
  */
 export function timeBoxedWorkout(input: TimeBoxedWorkoutInput): CoachAnswer {
   const highIntensityRestricted = input.restrictions.has(CAPABILITIES.HIGH_INTENSITY);
+  const injuries = new Set(input.userInjuries.map((i) => i.toLowerCase().trim()));
+  const usable = new Set<string>(EQUIPMENT_IMPLIES[input.userEquipment as Equipment] ?? ['none']);
 
   const eligible = input.candidates.filter(
-    (c) => c.minutes <= input.minutesAvailable && !(highIntensityRestricted && c.hasHighImpact),
+    (c) =>
+      c.minutes <= input.minutesAvailable &&
+      !c.contraindications.some((x) => injuries.has(x.toLowerCase())) &&
+      !(highIntensityRestricted && c.impactLevel !== 'none' && c.impactLevel !== 'low') &&
+      !(input.avoidJumping && !c.apartmentFriendly) &&
+      usable.has(c.equipment),
   );
 
   if (eligible.length === 0) {

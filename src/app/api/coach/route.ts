@@ -19,6 +19,7 @@ import { budgetMealAnswer } from '@/lib/coach/budget-meal';
 import type { CoachAnswer } from '@/lib/coach/types';
 import { countTrailingMissedDays } from '@/lib/engines/adherence';
 import { restrictionsFrom, type SafetyFlag } from '@/lib/engines/safety';
+import type { Impact } from '@/lib/engines/video-recommendation';
 
 export const maxDuration = 60;
 
@@ -182,10 +183,12 @@ export async function POST(request: Request) {
 
       case 'time_boxed_workout': {
         const minutes = intent.minutesAvailable ?? 15;
-        const [{ data: workoutRows }, { data: flagRows }] = await Promise.all([
+        const [{ data: workoutRows }, { data: flagRows }, { data: lifestyle }] = await Promise.all([
           supabase
             .from('workouts')
-            .select('name, focus, minutes, workout_exercises(exercise:exercise_id(impact_level, apartment_friendly))')
+            .select(
+              'name, focus, minutes, equipment, workout_exercises(exercise:exercise_id(impact_level, apartment_friendly, contraindications))',
+            )
             .lte('minutes', minutes)
             .order('minutes', { ascending: false })
             .limit(20),
@@ -194,12 +197,23 @@ export async function POST(request: Request) {
             .select('code, severity, reason, guidance, restricts')
             .eq('user_id', userId)
             .is('resolved_at', null),
+          // Same columns next-step.ts reads for recommendSession(), so the
+          // coach and the Today screen filter on the same facts.
+          supabase
+            .from('lifestyle')
+            .select('equipment, injuries, avoid_jumping')
+            .eq('user_id', userId)
+            .maybeSingle(),
         ]);
 
-        type ExerciseRow = { impact_level: string; apartment_friendly: boolean };
+        type ExerciseRow = { impact_level: Impact; apartment_friendly: boolean; contraindications: string[] | null };
+        const IMPACT_ORDER: Impact[] = ['none', 'low', 'moderate', 'high'];
         answer = timeBoxedWorkout({
           minutesAvailable: minutes,
           restrictions: restrictionsFrom((flagRows ?? []) as SafetyFlag[]),
+          userEquipment: (lifestyle?.equipment as string | null) ?? 'none',
+          userInjuries: (lifestyle?.injuries as string[] | null) ?? [],
+          avoidJumping: lifestyle?.avoid_jumping === true,
           candidates: (workoutRows ?? []).map((w) => {
             const exercises = ((w.workout_exercises ?? []) as unknown as { exercise: ExerciseRow | null }[])
               .map((we) => we.exercise)
@@ -208,8 +222,15 @@ export async function POST(request: Request) {
               name: w.name as string,
               minutes: w.minutes as number,
               focus: w.focus as string,
-              hasHighImpact: exercises.some((e) => e.impact_level === 'high'),
+              // A session is as high-impact as its hardest exercise.
+              impactLevel: exercises.reduce<Impact>(
+                (max, e) =>
+                  IMPACT_ORDER.indexOf(e.impact_level) > IMPACT_ORDER.indexOf(max) ? e.impact_level : max,
+                'none',
+              ),
               apartmentFriendly: exercises.every((e) => e.apartment_friendly !== false),
+              equipment: (w.equipment as string | null) ?? 'none',
+              contraindications: Array.from(new Set(exercises.flatMap((e) => e.contraindications ?? []))),
             };
           }),
         });

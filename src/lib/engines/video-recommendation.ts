@@ -73,8 +73,10 @@ export interface Recommendation {
 }
 
 /** What equipment implies about what else is usable. A full gym can do a
- *  bodyweight session; the reverse is not true. */
-const EQUIPMENT_IMPLIES: Record<Equipment, Equipment[]> = {
+ *  bodyweight session; the reverse is not true. Exported so the coach's
+ *  time_boxed_workout handler applies exactly this policy rather than a
+ *  second copy that could drift. */
+export const EQUIPMENT_IMPLIES: Record<Equipment, Equipment[]> = {
   none: ['none'],
   bands: ['none', 'bands'],
   dumbbells: ['none', 'dumbbells'],
