@@ -15,6 +15,12 @@ import { swapIngredient, type SubstituteCandidate } from '@/lib/coach/swap-ingre
 import { timeBoxedWorkout } from '@/lib/coach/time-boxed-workout';
 import { missedWorkoutAnswer } from '@/lib/coach/missed-workout';
 import { whatToEatNow } from '@/lib/coach/what-to-eat-now';
+import {
+  EAT_NOW_EXCLUDED_CATEGORIES,
+  EAT_NOW_EXCLUDED_STATES,
+  eatNowPool,
+  type EatNowRow,
+} from '@/lib/coach/eat-now-pool';
 import { budgetMealAnswer } from '@/lib/coach/budget-meal';
 import type { CoachAnswer } from '@/lib/coach/types';
 import { countTrailingMissedDays } from '@/lib/engines/adherence';
@@ -279,34 +285,29 @@ export async function POST(request: Request) {
       }
 
       case 'what_to_eat_now': {
+        // Ordered so the pool is reproducible rather than heap order, with a
+        // limit well above the size of the public food table so the order
+        // does not quietly truncate the alphabet. Categories and states that
+        // are not a meal on their own are excluded here - see eat-now-pool.ts
+        // for the list and the reasoning.
         let query = supabase
           .from('foods')
           .select(
-            'name, kcal_per_100g, protein_per_100g, default_serving_g, typical_cost_per_100g, allergens, contains_dairy, contains_egg, is_vegetarian, is_vegan, food_state',
+            'name, kcal_per_100g, protein_per_100g, default_serving_g, typical_cost_per_100g, allergens, contains_dairy, contains_egg, is_vegetarian, is_vegan, food_state, category',
           )
           .eq('is_public', true)
-          .neq('food_state', 'raw')
-          .limit(40);
+          .not('food_state', 'in', `(${EAT_NOW_EXCLUDED_STATES.join(',')})`)
+          .not('category', 'in', `(${EAT_NOW_EXCLUDED_CATEGORIES.join(',')})`)
+          .order('name', { ascending: true })
+          .limit(200);
         if (ctx.diet === 'vegan') query = query.eq('is_vegan', true);
-        else if (ctx.diet === 'vegetarian') query = query.eq('is_vegetarian', true);
+        else if (ctx.diet === 'vegetarian' || ctx.diet === 'jain') query = query.eq('is_vegetarian', true);
         const { data: foodRows } = await query;
 
-        const candidates = (foodRows ?? [])
-          .filter(
-            (f) =>
-              firstAllergyMatch(ctx.allergies, {
-                allergens: (f.allergens as string[] | null) ?? [],
-                containsDairy: f.contains_dairy === true,
-                containsEgg: f.contains_egg === true,
-              }) === null,
-          )
-          .map((f) => ({
-            name: f.name as string,
-            kcalPer100g: Number(f.kcal_per_100g),
-            proteinPer100g: Number(f.protein_per_100g),
-            defaultServingG: f.default_serving_g == null ? null : Number(f.default_serving_g),
-            typicalCostPer100g: f.typical_cost_per_100g == null ? null : Number(f.typical_cost_per_100g),
-          }));
+        const candidates = eatNowPool((foodRows ?? []) as EatNowRow[], {
+          allergies: ctx.allergies,
+          dislikes: ctx.dislikes,
+        });
 
         answer = whatToEatNow({ candidates, remainingKcal: ctx.remainingKcal, remainingProteinG: ctx.remainingProteinG });
         break;
