@@ -74,7 +74,7 @@ export interface Recommendation {
 
 /** What equipment implies about what else is usable. A full gym can do a
  *  bodyweight session; the reverse is not true. */
-const EQUIPMENT_IMPLIES: Record<Equipment, Equipment[]> = {
+export const EQUIPMENT_IMPLIES: Record<Equipment, Equipment[]> = {
   none: ['none'],
   bands: ['none', 'bands'],
   dumbbells: ['none', 'dumbbells'],

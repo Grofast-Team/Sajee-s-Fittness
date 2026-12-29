@@ -63,6 +63,36 @@ describe('timeBoxedWorkout', () => {
     if (answer.kind === 'workout') expect(answer.name).toBe('Longer');
   });
 
+  it('excludes a workout that needs equipment the user does not have', () => {
+    const answer = timeBoxedWorkout({
+      minutesAvailable: 15,
+      candidates: [candidate({ name: 'Dumbbell circuit', equipment: 'dumbbells' })],
+      restrictions: new Set(),
+      userEquipment: 'none',
+    });
+    expect(answer.kind).toBe('unavailable');
+  });
+
+  it('allows a bodyweight workout for someone with more equipment', () => {
+    const answer = timeBoxedWorkout({
+      minutesAvailable: 15,
+      candidates: [candidate({ name: 'Bodyweight', equipment: 'none' })],
+      restrictions: new Set(),
+      userEquipment: 'full_gym',
+    });
+    expect(answer.kind).toBe('workout');
+  });
+
+  it('treats apartment-friendliness as a hard filter when the user asked to avoid jumping', () => {
+    const answer = timeBoxedWorkout({
+      minutesAvailable: 15,
+      candidates: [candidate({ name: 'Needs a yard', apartmentFriendly: false })],
+      restrictions: new Set(),
+      avoidJumping: true,
+    });
+    expect(answer.kind).toBe('unavailable');
+  });
+
   it('answers honestly when nothing fits', () => {
     const answer = timeBoxedWorkout({ minutesAvailable: 5, candidates: [], restrictions: new Set() });
     expect(answer.kind).toBe('unavailable');

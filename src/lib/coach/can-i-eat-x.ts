@@ -1,3 +1,4 @@
+import { findAllergenConflict } from './allergens';
 import type { CoachAnswer } from './types';
 
 export interface CanIEatXInput {
@@ -20,11 +21,9 @@ export interface CanIEatXInput {
  * answer, so that case returns a distinct allergy_conflict variant instead.
  */
 export function canIEatX(input: CanIEatXInput): CoachAnswer {
-  const hit = input.food.allergens.find((a) =>
-    input.userAllergies.some((mine) => mine.toLowerCase() === a.toLowerCase()),
-  );
+  const hit = findAllergenConflict(input.food.allergens, input.userAllergies);
   if (hit) {
-    return { kind: 'allergy_conflict', food: input.food.name, allergen: hit.toLowerCase() };
+    return { kind: 'allergy_conflict', food: input.food.name, allergen: hit };
   }
 
   const grams = input.food.defaultServingG ?? 100;

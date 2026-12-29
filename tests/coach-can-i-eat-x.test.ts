@@ -50,6 +50,11 @@ describe('canIEatX', () => {
     }
   });
 
+  it('flags a conflict when the allergy was typed in everyday words, not the food tag', () => {
+    const answer = canIEatX({ ...base, userAllergies: ['milk'] });
+    expect(answer.kind).toBe('allergy_conflict');
+  });
+
   it('does not flag a conflict for an allergy the food does not contain', () => {
     const answer = canIEatX({ ...base, userAllergies: ['peanut'] });
     expect(answer.kind).toBe('single_food');
