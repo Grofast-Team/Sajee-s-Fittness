@@ -183,3 +183,29 @@ export function recoveryPlan(missedDays: number): { headline: string; steps: str
     ask: 'What made it hard - time, money, hunger, cooking, work, travel, or motivation?',
   };
 }
+
+/**
+ * How many of the most recent days, walking backward from `today`, were
+ * skipped or moved with no gap and no completed day in between. Stops at
+ * the first day that is completed, partial, still only planned, rest, or
+ * missing a row entirely - each of those ends the streak rather than
+ * counting as a miss.
+ */
+export function countTrailingMissedDays(
+  rows: { planDate: string; status: string }[],
+  today: string,
+): number {
+  const byDate = new Map(rows.map((r) => [r.planDate, r.status]));
+  let count = 0;
+  const cursor = new Date(`${today}T00:00:00.000Z`);
+
+  for (let i = 0; i < 60; i += 1) {
+    const dateStr = cursor.toISOString().slice(0, 10);
+    const status = byDate.get(dateStr);
+    if (status !== 'skipped' && status !== 'moved') break;
+    count += 1;
+    cursor.setUTCDate(cursor.getUTCDate() - 1);
+  }
+
+  return count;
+}
