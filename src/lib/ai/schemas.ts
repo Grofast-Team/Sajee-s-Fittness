@@ -139,6 +139,40 @@ export const coachReplySchema = z.object({
 
 export type CoachReply = z.infer<typeof coachReplySchema>;
 
+/**
+ * Turn 1 of the coach loop: classify intent and extract only what the user
+ * explicitly said. No nutrition, price or time figure here is computed —
+ * each is a direct quote of the user's own words, or null.
+ */
+export const coachIntentSchema = z.object({
+  intent: z.enum([
+    'what_to_eat_now',
+    'can_i_eat_x',
+    'swap_ingredient',
+    'time_boxed_workout',
+    'missed_workout',
+    'budget_meal',
+    'fallback',
+  ]),
+  foodName: z
+    .string()
+    .nullable()
+    .describe('The specific food or dish named, for can_i_eat_x or swap_ingredient. Null otherwise.'),
+  minutesAvailable: z
+    .number()
+    .nullable()
+    .describe('Minutes the user said they have available, for time_boxed_workout. Null otherwise.'),
+  budgetRupees: z
+    .number()
+    .nullable()
+    .describe(
+      'A rupee amount the user stated for a meal, for budget_meal. This echoes what the user typed ' +
+        '- never a computed or estimated price. Null otherwise.',
+    ),
+});
+
+export type CoachIntent = z.infer<typeof coachIntentSchema>;
+
 /** Weekly review synthesis. Pattern-finding, not number-repeating - the metrics
  *  are already computed and are passed *into* the model, not produced by it. */
 export const weeklyReviewSchema = z.object({
