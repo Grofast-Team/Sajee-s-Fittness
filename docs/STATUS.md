@@ -123,7 +123,7 @@ Live verification performed:
 | Nutrition confidence reflects data quality, not just portion | **Done** — a weighed portion of an unverified food now reports a range, because the scale measures the mass and not the recipe |
 | Photo capture UI with scale instructions | **Done** |
 | Coach context builder | **Done** |
-| Coach chat endpoint | **Not built** — UI states this plainly |
+| Coach chat endpoint | **Built, not yet run live** — `/api/coach`: the model classifies the message into one of seven intents and extracts only what was said; a pure handler in `src/lib/coach/` decides the answer from real data; a second call frames it in one sentence, and a flagged safety concern replaces that sentence with fixed text. Allergies typed in everyday words ("milk", "eggs") are matched to food tags, workouts are filtered by equipment, safety flags and avoid-jumping, and a user with no plan is refused rather than answered from the sample profile. `budget_meal` stays unavailable; what-to-eat ranks on protein fit and cost only; remembered facts are returned but not stored. Unit-tested (663 tests) and builds; **never called against a live model or database**, because no AI key is configured here and the linked Supabase project no longer resolves |
 | Voice logging | **Not built** — schema ready, shown as unavailable |
 
 ## Money

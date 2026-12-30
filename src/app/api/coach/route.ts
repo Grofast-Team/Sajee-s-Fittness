@@ -105,6 +105,12 @@ export async function POST(request: Request) {
   }
 
   const ctx = await getCoachContext();
+  if (ctx.isSample) {
+    return NextResponse.json(
+      { error: 'needs_plan', message: 'Finish setting up your plan first, so the coach can answer from your own numbers.' },
+      { status: 409 },
+    );
+  }
   const grounding = buildCoachContext(ctx);
 
   let intent;

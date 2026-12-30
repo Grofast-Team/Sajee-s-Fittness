@@ -28,7 +28,7 @@ const GOAL_LABELS: Record<string, string> = {
  * money and kitchen are left undefined: no caller populates them yet, and
  * CoachContext declares both optional for exactly this reason.
  */
-export async function getCoachContext(): Promise<CoachContext> {
+export async function getCoachContext(): Promise<CoachContext & { isSample: boolean }> {
   const day = await getDayView();
 
   let goal = 'general health';
@@ -64,6 +64,10 @@ export async function getCoachContext(): Promise<CoachContext> {
   }
 
   return {
+    // getDayView() hands back the sample profile to a signed-in user with no
+    // active plan. The route refuses on this flag rather than letting the
+    // coach answer from sample numbers and a sample allergy list.
+    isSample: day.isSample,
     displayName: day.displayName,
     goal,
     targetKcal: day.targetKcal,
