@@ -15,7 +15,7 @@ export default function NotFound() {
         style={{
           background: 'var(--primary)',
           color: 'var(--on-primary)',
-          borderRadius: 'var(--radius-control)',
+          borderRadius: '999px',
         }}
       >
         Go to today

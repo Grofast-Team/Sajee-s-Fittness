@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, UtensilsCrossed } from 'lucide-react';
+import { UtensilsCrossed } from 'lucide-react';
 import { Alert, ConfidenceTag, EmptyState, Panel, Rail, Ring, Section, Stat, Why } from '@/components/ui';
 import { SampleBanner } from '@/components/sample-banner';
 import { SleepEntry, WaterEntry } from '@/components/quick-entry';
@@ -118,7 +118,7 @@ export default async function TodayPage() {
         <div className="space-y-4 lg:space-y-5">
           {/* The feature card. The ring is the app's signature and this is the
               one place it runs at full size. */}
-          <Panel feature tone="plain" className="sm:flex sm:items-center sm:gap-7">
+          <Panel feature tone="accent" className="sm:flex sm:items-center sm:gap-8">
             <div className="flex justify-center sm:shrink-0">
               <Ring
                 label="Energy"
@@ -130,7 +130,7 @@ export default async function TodayPage() {
                 centre={
                   <>
                     <span
-                      className="data text-[40px] font-semibold leading-none"
+                      className="display data text-[52px] leading-none"
                       style={{ color: over ? 'var(--signal)' : 'var(--fg)' }}
                     >
                       {Math.abs(remaining).toLocaleString()}
@@ -149,14 +149,14 @@ export default async function TodayPage() {
               </p>
               <Link
                 href="/food"
-                className="mt-4 inline-flex min-h-11 items-center gap-2 px-4 text-sm font-medium transition-opacity duration-200 hover:opacity-90"
+                className="mt-4 inline-flex min-h-11 items-center gap-2 px-5 text-sm font-medium transition-opacity duration-200 hover:opacity-90"
                 style={{
                   background: 'var(--primary)',
                   color: 'var(--on-primary)',
-                  borderRadius: 'var(--radius-control)',
+                  borderRadius: '999px',
                 }}
               >
-                Log a meal <ArrowRight size={15} aria-hidden />
+                Log a meal
               </Link>
             </div>
           </Panel>
@@ -315,7 +315,7 @@ export default async function TodayPage() {
                       style={{
                         background: 'var(--primary)',
                         color: 'var(--on-primary)',
-                        borderRadius: 'var(--radius-control)',
+                        borderRadius: '999px',
                       }}
                     >
                       Add food

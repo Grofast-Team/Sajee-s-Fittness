@@ -1,16 +1,22 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
+import { Figtree, Fraunces } from 'next/font/google';
 import './globals.css';
 
 /**
- * One family, two jobs. See docs/DESIGN.md.
+ * Two families, two jobs. See docs/DESIGN.md.
  *
- * Inter carries both the headings (tight tracking, heavier optical weight) and
- * the body. Numbers get tabular figures rather than a separate monospace face:
- * a second and third font download is real time on a slow connection, and the
- * mono only ever bought a texture the interface does not need.
+ * Fraunces, a soft serif, sets titles, section headings and the one hero
+ * number on a screen. Figtree sets everything else, with tabular figures for
+ * data. Both are variable fonts, so each is a single file, self-hosted by
+ * next/font and subset to Latin.
  */
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+const body = Figtree({ subsets: ['latin'], variable: '--font-body', display: 'swap' });
+const display = Fraunces({
+  subsets: ['latin'],
+  variable: '--font-display',
+  display: 'swap',
+  axes: ['SOFT', 'WONK', 'opsz'],
+});
 
 export const metadata: Metadata = {
   title: 'FitCoach',
@@ -22,14 +28,14 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f8fafc' },
-    { media: '(prefers-color-scheme: dark)', color: '#0b1220' },
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#141117' },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={`${body.variable} ${display.variable}`}>
       <body>
         <a
           href="#main"

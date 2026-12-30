@@ -41,12 +41,12 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <header className={clsx('pb-5 pt-5 md:pb-6 md:pt-7', className)}>
+    <header className={clsx('pb-6 pt-6 md:pb-8 md:pt-10', className)}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
         <div className="measure">
-          <h1 className="display text-[1.75rem] md:text-[2rem]">{title}</h1>
+          <h1 className="display text-[2.125rem] md:text-[2.625rem]">{title}</h1>
           {lede ? (
-            <p className="mt-1.5 text-[15px]" style={{ color: 'var(--fg-muted)' }}>
+            <p className="mt-2 text-[15px] leading-relaxed" style={{ color: 'var(--fg-muted)' }}>
               {lede}
             </p>
           ) : null}
@@ -79,7 +79,7 @@ export function Section({
     <section className={clsx('pt-7 first:pt-0', className)}>
       {title ? (
         <div className="mb-3.5 flex items-baseline justify-between gap-4">
-          <h2 className="text-[17px] font-semibold tracking-[-0.01em]">{title}</h2>
+          <h2 className="display text-[20px]">{title}</h2>
           {meta ? (
             <div className="text-[13px]" style={{ color: 'var(--fg-subtle)' }}>
               {meta}
@@ -93,7 +93,8 @@ export function Section({
 }
 
 /**
- * A white card on the light blue ground.
+ * A section on a faint tint of the accent, with no border or shadow. The
+ * accent tone is the screen's one bold surface; see .on-accent.
  *
  * Radius steps with importance rather than being one value everywhere: 16px for
  * an ordinary card, 20px for a feature card carrying the screen's main number.
@@ -107,12 +108,13 @@ export function Panel({
 }: {
   children: ReactNode;
   className?: string;
-  tone?: 'plain' | 'signal' | 'alarm' | 'primary' | 'confirm';
+  tone?: 'plain' | 'signal' | 'alarm' | 'primary' | 'confirm' | 'accent';
   feature?: boolean;
   as?: 'div' | 'article' | 'li' | 'section';
 }) {
   const tones = {
-    plain: { background: 'var(--surface)', borderColor: 'var(--line)' },
+    plain: { background: 'var(--panel)', borderColor: 'transparent' },
+    accent: { background: 'var(--accent-surface)', borderColor: 'transparent' },
     primary: { background: 'var(--primary-light)', borderColor: 'var(--primary-border)' },
     signal: { background: 'var(--signal-wash)', borderColor: 'var(--signal-border)' },
     confirm: { background: 'var(--confirm-wash)', borderColor: 'var(--confirm-border)' },
@@ -121,11 +123,10 @@ export function Panel({
 
   return (
     <Tag
-      className={clsx('border p-4 md:p-5', className)}
+      className={clsx('border p-5 md:p-6', tone === 'accent' && 'on-accent', className)}
       style={{
         ...tones,
         borderRadius: feature ? 'var(--radius-feature)' : 'var(--radius-card)',
-        boxShadow: tone === 'plain' ? 'var(--shadow-sm)' : undefined,
       }}
     >
       {children}
@@ -136,7 +137,7 @@ export function Panel({
 export function CardTitle({ children, hint }: { children: ReactNode; hint?: string }) {
   return (
     <div className="mb-3 flex items-baseline justify-between gap-3">
-      <h2 className="text-[15px] font-semibold">{children}</h2>
+      <h2 className="display text-[19px]">{children}</h2>
       {hint ? (
         <span className="text-[13px]" style={{ color: 'var(--fg-subtle)' }}>
           {hint}
@@ -266,7 +267,7 @@ export function Ring({
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
           {centre ?? (
             <>
-              <span className={clsx('data font-semibold leading-none', valueClass)}>
+              <span className={clsx('display data leading-none', valueClass)}>
                 {isRange
                   ? `${Math.round(low)}–${Math.round(high)}`
                   : Math.round(value).toLocaleString()}
@@ -428,7 +429,7 @@ export function Stat({
       </div>
       <div className="mt-1 flex items-baseline gap-1.5">
         <span
-          className="data text-[26px] font-semibold leading-none"
+          className="display data text-[30px] leading-none"
           style={{ color: tone === 'primary' ? 'var(--primary)' : 'var(--fg)' }}
         >
           {value}
@@ -613,12 +614,12 @@ export function Button({
       className={clsx(
         // 44px minimum touch target: this gets used one-handed, walking.
         'inline-flex items-center justify-center gap-2 font-medium transition-[opacity,box-shadow,background] duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:hover:opacity-100',
-        size === 'sm' ? 'min-h-9 px-3 text-[13px]' : 'min-h-11 px-4 text-sm',
+        size === 'sm' ? 'min-h-9 px-3.5 text-[13px]' : 'min-h-11 px-5 text-sm',
         fullWidth && 'w-full',
         disabled ? '' : 'cursor-pointer',
         className,
       )}
-      style={{ borderRadius: 'var(--radius-control)', ...style }}
+      style={{ borderRadius: '999px', ...style }}
     >
       {children}
     </button>

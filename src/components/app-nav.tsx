@@ -69,22 +69,11 @@ function useIsActive() {
 function Wordmark() {
   return (
     <span className="flex items-center gap-2">
-      <span
-        className="flex size-7 items-center justify-center rounded-lg"
-        style={{ background: 'var(--primary)' }}
-        aria-hidden
-      >
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <circle cx="8" cy="8" r="5.5" stroke="var(--on-primary)" strokeWidth="2.5" opacity="0.35" />
-          <path
-            d="M8 2.5a5.5 5.5 0 0 1 5.5 5.5"
-            stroke="var(--on-primary)"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-        </svg>
-      </span>
-      <span className="display text-[17px]">FitCoach</span>
+      <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden>
+        <circle cx="8" cy="8" r="5.5" stroke="var(--primary)" strokeWidth="2" opacity="0.25" />
+        <path d="M8 2.5a5.5 5.5 0 0 1 5.5 5.5" stroke="var(--primary)" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+      <span className="display text-[21px]">FitCoach</span>
     </span>
   );
 }
@@ -106,8 +95,8 @@ export function Sidebar({ categories }: { categories: CategoryDefinition[] }) {
 
   return (
     <aside
-      className="fixed inset-y-0 left-0 z-40 hidden w-(--sidebar-w) flex-col border-r lg:flex"
-      style={{ background: 'var(--surface)', borderColor: 'var(--line)' }}
+      className="fixed inset-y-0 left-0 z-40 hidden w-(--sidebar-w) flex-col lg:flex"
+      style={{ background: 'var(--panel)' }}
     >
       <div className="px-5 py-6">
         <Link href="/dashboard" className="inline-flex" aria-label="FitCoach, go to dashboard">
@@ -122,8 +111,8 @@ export function Sidebar({ categories }: { categories: CategoryDefinition[] }) {
               href="/dashboard"
               aria-current={isActive('/dashboard') ? 'page' : undefined}
               className={clsx(
-                'flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-[15px] transition-colors duration-200',
-                isActive('/dashboard') ? 'font-semibold' : 'font-medium hover:bg-[var(--bg)]',
+                'flex min-h-11 items-center gap-3 rounded-full px-3 text-[15px] transition-colors duration-200',
+                isActive('/dashboard') ? 'font-semibold' : 'font-medium hover:bg-[var(--ground)]',
               )}
               style={{
                 background: isActive('/dashboard') ? 'var(--primary-light)' : undefined,
@@ -143,8 +132,8 @@ export function Sidebar({ categories }: { categories: CategoryDefinition[] }) {
                   href={route}
                   aria-current={active ? 'page' : undefined}
                   className={clsx(
-                    'flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-[15px] transition-colors duration-200',
-                    active ? 'font-semibold' : 'font-medium hover:bg-[var(--bg)]',
+                    'flex min-h-11 items-center gap-3 rounded-full px-3 text-[15px] transition-colors duration-200',
+                    active ? 'font-semibold' : 'font-medium hover:bg-[var(--ground)]',
                   )}
                   style={{
                     background: active ? 'var(--primary-light)' : undefined,
@@ -160,7 +149,7 @@ export function Sidebar({ categories }: { categories: CategoryDefinition[] }) {
         </ul>
       </nav>
 
-      <div className="border-t px-3 py-3 space-y-1" style={{ borderColor: 'var(--line)' }}>
+      <div className="px-3 py-4 space-y-1">
         {[
           { href: '/profile', label: 'Profile', Icon: User },
           { href: '/settings', label: 'Settings', Icon: Settings },
@@ -169,7 +158,7 @@ export function Sidebar({ categories }: { categories: CategoryDefinition[] }) {
             key={href}
             href={href}
             aria-current={isActive(href) ? 'page' : undefined}
-            className="flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-[15px] font-medium transition-colors duration-200 hover:bg-[var(--bg)]"
+            className="flex min-h-11 items-center gap-3 rounded-full px-3 text-[15px] font-medium transition-colors duration-200 hover:bg-[var(--ground)]"
             style={{
               background: isActive(href) ? 'var(--primary-light)' : undefined,
               color: isActive(href) ? 'var(--primary-dark)' : 'var(--fg-muted)',
@@ -205,7 +194,7 @@ export function MobileHeader() {
         <Link
           href="/settings"
           aria-label="Settings"
-          className="-mr-2 flex size-11 items-center justify-center rounded-[10px] transition-colors duration-200"
+          className="-mr-2 flex size-11 items-center justify-center rounded-full transition-colors duration-200"
           style={{ color: 'var(--fg-muted)' }}
         >
           <Settings size={20} aria-hidden />

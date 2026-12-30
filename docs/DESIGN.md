@@ -15,27 +15,30 @@ the design stays quiet so that the one moment of uncertainty stands out.
 
 ## Palette
 
-Blue is the resting state. It carries progress, navigation and the primary
-action — everything that is settled. Amber carries doubt, and nothing else may
-use it.
+A white page and one accent: aubergine, from the kitchen this app lives in.
+It carries progress, navigation and the primary action. Amber carries doubt,
+and nothing else may use it.
 
 | Token | Value | Role |
 | --- | --- | --- |
-| `--primary` | `#2563EB` | primary actions, progress, active navigation, links |
-| `--primary-dark` | `#1D4ED8` | text on light blue, hover |
-| `--primary-light` | `#EFF6FF` | active nav background, empty progress track |
-| `--bg` | `#F8FAFC` | the page |
-| `--surface` | `#FFFFFF` | cards |
-| `--fg` / `--fg-muted` / `--fg-subtle` | `#0F172A` / `#64748B` / `#94A3B8` | text |
-| `--line` | `#E2E8F0` | borders |
+| `--primary` | `#5B3D66` | primary actions, progress, active navigation, links |
+| `--primary-dark` | `#48304F` | text on light aubergine, hover |
+| `--primary-light` | `#F1EAF3` | active nav background, empty progress track |
+| `--bg` | `#FFFFFF` | the page |
+| `--panel` | `#F7F4F8` | sections: a faint tint, no border, no shadow |
+| `--surface` | `#FFFFFF` | controls inside sections (inputs, outline buttons) |
+| `--accent-surface` | `#5B3D66` | the one bold surface per screen (Today's ring) |
+| `--fg` / `--fg-muted` / `--fg-subtle` | `#1F1A24` / `#665D6D` / `#8C8392` | text |
 | `--signal` | `#B45309` | **estimated** — moderate confidence, a range, a photo guess |
 | `--confirm` | `#047857` | **measured** — weighed, completed, target met |
 | `--alarm` | `#DC2626` | invalid input, failed save, safety limits, destructive actions |
 
-The whole interface is deliberately *not* blue. White cards on a very light
-blue ground, with blue reserved for the things you can act on, is what keeps it
-from getting tiring across a day of use — and it is what lets the amber read as
-a genuine signal rather than one more colour.
+Sections are separated by a tint and whitespace, not by borders and shadows:
+a page of identical outlined cards with grey shadows is the template look this
+replaced. Inside `.on-accent` the tokens are redefined, so the ring, text and
+button on the bold surface invert without any component knowing.
+
+Chart series colours are unchanged and validated separately; see globals.css.
 
 Dark mode exists but is not the designed experience. Light is primary; the dark
 palette is there so a phone set to dark at 11pm does not flashbang someone
@@ -63,19 +66,17 @@ rail. A dashboard of six competing rings communicates less than one.
 
 ## Type
 
-One family, two jobs.
+Two families with clearly different jobs.
 
 | Role | Treatment | Why |
 | --- | --- | --- |
-| Display | Inter, weight 640, `-0.025em` | Tight tracking and heavier optical weight give headings presence without a second font download |
-| Body | Inter, 15–16px | Legibility on a cheap Android screen is the whole requirement |
-| Data | Inter with `tabular-nums` | Numbers are the content; tabular figures stop columns twitching as digits change |
+| Display | Fraunces, weight 450, soft axis 60 | Page titles, section headings and the one hero number: the calm, considered voice of a coach |
+| Body | Figtree, 15–16px | Legible on a cheap Android screen, and not the default Inter |
+| Data | Figtree with `tabular-nums`; hero numbers in Fraunces | Tabular figures stop columns twitching as digits change |
 
-A separate display face and a monospace for numbers were both removed. They
-cost two font downloads on what may be a shared 4G connection, and Inter set
-properly does both jobs. Section labels are **sentence case**, not tracked-out
-capitals — this app talks to beginners, and shouting in capitals above every
-block reads as an interface for people who already know the vocabulary.
+Both are variable fonts, self-hosted by next/font and subset to Latin, so the
+cost is two files. Section labels are **sentence case**, not tracked-out
+capitals. Buttons are pills; inputs keep a 12px radius.
 
 ## Layout and responsiveness
 

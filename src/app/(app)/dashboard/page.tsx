@@ -55,7 +55,7 @@ export default async function DashboardPage() {
           <Link
             href="/profile"
             className="mt-4 inline-flex min-h-11 items-center px-4 text-sm font-semibold"
-            style={{ background: 'var(--primary)', color: 'var(--on-primary)', borderRadius: 'var(--radius-control)' }}
+            style={{ background: 'var(--primary)', color: 'var(--on-primary)', borderRadius: '999px' }}
           >
             Set up your first category
           </Link>

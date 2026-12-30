@@ -328,7 +328,7 @@ export function NextStepCard({
           style={{
             background: 'var(--primary)',
             color: 'var(--on-primary)',
-            borderRadius: 'var(--radius-control)',
+            borderRadius: '999px',
           }}
         >
           <Play size={16} aria-hidden /> Open today&rsquo;s session
