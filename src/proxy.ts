@@ -50,6 +50,7 @@ export async function proxy(request: NextRequest) {
     isApi ||
     path.startsWith('/login') ||
     path.startsWith('/auth') ||
+    path === '/welcome' ||
     path === '/' ||
     path.startsWith('/_next');
 
