@@ -7,6 +7,8 @@ import { visibleCategories } from '@/lib/engines/categories';
 import { getMoneyMonth } from '@/lib/data/money';
 import { formatRupees } from '@/lib/engines/money';
 import { getDayView } from '@/lib/data/day';
+import { getCycleData } from '@/lib/data/cycle';
+import { cycleSummary } from '@/lib/engines/cycle-summary';
 
 export const metadata = { title: 'Dashboard — FitCoach' };
 
@@ -41,6 +43,9 @@ export default async function DashboardPage() {
   if (enabledKeys.has('fitness')) {
     const day = await getDayView();
     summaries.fitness = `${Math.max(0, day.remaining.kcalRemaining).toLocaleString()} kcal remaining today`;
+  }
+  if (enabledKeys.has('cycle')) {
+    summaries.cycle = cycleSummary(await getCycleData());
   }
 
   return (

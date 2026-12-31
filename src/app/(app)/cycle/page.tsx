@@ -1,22 +1,13 @@
-import { format, parseISO } from 'date-fns';
 import { Panel, PageHeader, Section } from '@/components/ui';
 import { SampleBanner } from '@/components/sample-banner';
 import { CycleCalendar } from '@/components/cycle/cycle-calendar';
 import { CycleHistory } from '@/components/cycle/cycle-history';
 import { DeleteCycleData, PeriodStartedToday } from '@/components/cycle/delete-cycle-data';
 import { getCycleData } from '@/lib/data/cycle';
+import { formatRange } from '@/lib/engines/cycle-summary';
 import type { Prediction } from '@/lib/engines/cycle';
 
 export const metadata = { title: 'Cycle — FitCoach' };
-
-/** "9–13 Jan", or "29 Jan – 2 Feb" across a month boundary. */
-function formatRange(p: Prediction): string {
-  const from = parseISO(p.from);
-  const to = parseISO(p.to);
-  return p.from.slice(0, 7) === p.to.slice(0, 7)
-    ? `${format(from, 'd')}–${format(to, 'd MMM')}`
-    : `${format(from, 'd MMM')} – ${format(to, 'd MMM')}`;
-}
 
 function tierLine(p: Prediction): string | null {
   if (p.tier === 'typical') return 'Rough: based on typical cycles, not yet yours.';

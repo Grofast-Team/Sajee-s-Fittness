@@ -6,8 +6,8 @@ import { toggleCategory } from '@/lib/actions/categories';
 /**
  * One category's on/off switch.
  *
- * Reused across every no-setup category (currently just Money; Reminders,
- * Checklist and Cycle join once their own pages exist). Fitness does not
+ * Reused across every no-setup category that has a page (Money, Reminders
+ * and Cycle; Checklist joins once its page exists). Fitness does not
  * use this component at all - see the Profile page, which renders it with
  * a link to the interview instead of a switch, per toggleCategory's own
  * refusal to enable Fitness through this path.

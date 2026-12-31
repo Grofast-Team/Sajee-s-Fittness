@@ -181,3 +181,32 @@ describe('isLoggableDay', () => {
     expect(isLoggableDay('31/12/2026', '2026-12-31')).toBe(false);
   });
 });
+
+describe('cycleSummary (Dashboard tile)', () => {
+  it('asks for a first period when nothing is logged', async () => {
+    const { cycleSummary } = await import('@/lib/engines/cycle-summary');
+    expect(cycleSummary(buildCycleView([], '2026-12-31'))).toBe('Log your last period to start');
+  });
+
+  it('gives the day and the range', async () => {
+    const { cycleSummary } = await import('@/lib/engines/cycle-summary');
+    expect(
+      cycleSummary(buildCycleView([d('2026-11-22', 'medium'), d('2026-12-20', 'medium')], '2026-12-31')),
+    ).toBe('Day 12 of your cycle · next period around 14–20 Jan');
+  });
+
+  it('says plainly when a period is later than expected', async () => {
+    const { cycleSummary } = await import('@/lib/engines/cycle-summary');
+    expect(cycleSummary(buildCycleView([d('2026-11-01', 'medium')], '2026-12-31'))).toBe(
+      'Day 61 of your cycle · later than expected',
+    );
+  });
+
+  it('spans two months with both month names', async () => {
+    const { cycleSummary } = await import('@/lib/engines/cycle-summary');
+    // one period on 2026-12-01: typical range 22 Dec - 5 Jan
+    expect(cycleSummary(buildCycleView([d('2026-12-01', 'medium')], '2026-12-10'))).toBe(
+      'Day 10 of your cycle · next period around 22 Dec – 5 Jan',
+    );
+  });
+});
