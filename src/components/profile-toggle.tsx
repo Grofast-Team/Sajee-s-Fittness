@@ -51,7 +51,7 @@ export function ProfileToggle({
         style={{ background: enabled ? 'var(--primary)' : 'var(--line-strong)' }}
       >
         <span
-          className="absolute top-1 size-5 rounded-full bg-white transition-transform duration-200"
+          className="absolute top-1 left-0 size-5 rounded-full bg-white transition-transform duration-200"
           style={{ transform: enabled ? 'translateX(22px)' : 'translateX(4px)' }}
         />
       </button>

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ChevronRight, Plus } from 'lucide-react';
 import { Panel, PageHeader } from '@/components/ui';
 import { createClient } from '@/lib/supabase/server';
 import { supabaseConfigured } from '@/lib/config';
@@ -9,6 +10,7 @@ import { formatRupees } from '@/lib/engines/money';
 import { getDayView } from '@/lib/data/day';
 import { getCycleData } from '@/lib/data/cycle';
 import { cycleSummary } from '@/lib/engines/cycle-summary';
+import { CategoryBadge } from '@/components/category-icon';
 
 export const metadata = { title: 'Dashboard — FitCoach' };
 
@@ -66,28 +68,55 @@ export default async function DashboardPage() {
           </Link>
         </Panel>
       ) : (
-        <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {categories.map((c) => (
-              <Link key={c.key} href={c.route} className="block">
-                <Panel>
-                  <h2 className="text-[15px] font-semibold">{c.label}</h2>
-                  <p className="mt-1 text-sm" style={{ color: 'var(--fg-muted)' }}>
-                    {summaries[c.key] ?? 'Open'}
-                  </p>
-                </Panel>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {categories.map((c) => (
+            <li key={c.key}>
+              <Link
+                href={c.route}
+                className="group flex h-full min-h-[8.5rem] flex-col border p-5 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 motion-reduce:transform-none"
+                style={{
+                  background: 'var(--surface)',
+                  borderColor: 'var(--line)',
+                  borderRadius: 'var(--radius-card)',
+                  boxShadow: 'var(--shadow-md)',
+                }}
+              >
+                <span className="flex items-start justify-between">
+                  <CategoryBadge categoryKey={c.key} icon={c.icon} />
+                  <ChevronRight
+                    size={18}
+                    aria-hidden
+                    className="mt-1 transition-transform duration-200 group-hover:translate-x-0.5"
+                    style={{ color: 'var(--fg-subtle)' }}
+                  />
+                </span>
+                <span className="display mt-4 text-[19px]">{c.label}</span>
+                <span className="mt-1 text-sm leading-snug" style={{ color: 'var(--fg-muted)' }}>
+                  {summaries[c.key] ?? 'Open'}
+                </span>
               </Link>
-            ))}
-          </div>
-
-          <Link
-            href="/profile"
-            className="mt-4 inline-block text-sm font-medium"
-            style={{ color: 'var(--primary-dark)' }}
-          >
-            + Add a category
-          </Link>
-        </>
+            </li>
+          ))}
+          <li>
+            <Link
+              href="/profile"
+              className="flex h-full min-h-[8.5rem] flex-col justify-center border border-dashed p-5 transition-colors duration-200 hover:bg-[var(--panel)]"
+              style={{ borderColor: 'var(--line-strong)', borderRadius: 'var(--radius-card)' }}
+            >
+              <span
+                className="inline-flex size-12 items-center justify-center rounded-2xl"
+                style={{ background: 'var(--primary-light)', color: 'var(--primary)' }}
+                aria-hidden
+              >
+                <Plus size={22} strokeWidth={2} />
+              </span>
+              <span className="mt-4 text-[15px] font-semibold">Add a category</span>
+              <span className="mt-1 text-sm" style={{ color: 'var(--fg-muted)' }}>
+                Turn areas on or off in Profile.
+              </span>
+            </Link>
+          </li>
+        </ul>
       )}
     </>
   );

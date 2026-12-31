@@ -81,6 +81,21 @@
   --cycle-soft: #fbe4ec;
   --cycle-band: rgb(194 65 107 / 0.12);
 
+  /* Category colours: one hue per category, used for its icon and tint on
+     the Dashboard and Profile, never to carry meaning. Icon on its soft
+     tint is at least 4:1 in light and 5.8:1 in dark, above the 3:1 an icon
+     needs; never set body text in these. */
+  --cat-money: #b45309;
+  --cat-money-soft: #fcefdc;
+  --cat-fitness: #0f766e;
+  --cat-fitness-soft: #dcf1ee;
+  --cat-reminders: #a2337a;
+  --cat-reminders-soft: #f8e4f0;
+  --cat-checklist: #15803d;
+  --cat-checklist-soft: #e0f2e6;
+  --cat-cycle: #c2416b;
+  --cat-cycle-soft: #fbe4ec;
+
   /* --- Radius -------------------------------------------------------- */
   --radius-control: 12px;
   --radius-card: 22px;
@@ -158,6 +173,16 @@
     --cycle: #f08aa8;
     --cycle-soft: #4a1f2e;
     --cycle-band: rgb(240 138 168 / 0.16);
+    --cat-money: #fbbf24;
+    --cat-money-soft: #3a2a10;
+    --cat-fitness: #5eead4;
+    --cat-fitness-soft: #12302c;
+    --cat-reminders: #f2a6d4;
+    --cat-reminders-soft: #3d1d33;
+    --cat-checklist: #6ee7a0;
+    --cat-checklist-soft: #12301f;
+    --cat-cycle: #f08aa8;
+    --cat-cycle-soft: #4a1f2e;
 
     --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
     --shadow-md: 0 2px 8px rgb(0 0 0 / 0.34);
@@ -205,6 +230,16 @@
   --cycle: #f08aa8;
   --cycle-soft: #4a1f2e;
   --cycle-band: rgb(240 138 168 / 0.16);
+  --cat-money: #fbbf24;
+  --cat-money-soft: #3a2a10;
+  --cat-fitness: #5eead4;
+  --cat-fitness-soft: #12302c;
+  --cat-reminders: #f2a6d4;
+  --cat-reminders-soft: #3d1d33;
+  --cat-checklist: #6ee7a0;
+  --cat-checklist-soft: #12301f;
+  --cat-cycle: #f08aa8;
+  --cat-cycle-soft: #4a1f2e;
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-md: 0 2px 8px rgb(0 0 0 / 0.34);
   --shadow-lg: 0 8px 28px rgb(0 0 0 / 0.45);

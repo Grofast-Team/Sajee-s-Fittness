@@ -3,21 +3,14 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  Bell,
-  CheckSquare,
-  Droplet,
-  Footprints,
-  House,
   LayoutDashboard,
-  MessageCircleHeart,
   MoreHorizontal,
   Settings,
   User,
-  Wallet,
-  type LucideIcon,
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import type { CategoryDefinition } from '@/lib/engines/categories';
+import { categoryIcon as resolveIcon } from '@/components/category-icon';
 
 /**
  * Primary navigation.
@@ -25,24 +18,12 @@ import type { CategoryDefinition } from '@/lib/engines/categories';
  * Categories are code-defined (src/lib/engines/categories.ts) and their
  * icons are kebab-case strings there on purpose, so that module stays free
  * of a framework dependency - this map is where a string becomes an actual
- * component, exactly where that module's own comment said it should live.
+ * component (src/components/category-icon.tsx, shared with the Dashboard
+ * and Profile).
  *
  * Icons always carry visible text labels. Icon-only navigation is a
  * recognition problem for exactly the beginner audience this app is for.
  */
-const ICON_MAP: Record<string, LucideIcon> = {
-  wallet: Wallet,
-  footprints: Footprints,
-  bell: Bell,
-  'check-square': CheckSquare,
-  droplet: Droplet,
-  'message-circle-heart': MessageCircleHeart,
-};
-
-function resolveIcon(name: string): LucideIcon {
-  return ICON_MAP[name] ?? House;
-}
-
 /**
  * How many top-level categories the mobile bottom bar shows directly
  * before the rest move into "More". Dashboard occupies one of the five
