@@ -162,6 +162,15 @@ Two rules the food estimate is built on, both worth keeping:
 | Kitchen stock | **Done, live-verified** — `/kitchen`, migration `20260903120017`. `pantry_items` is what is kept and `pantry_movements` is what happened to it (bought, used, thrown out, counted); on hand is their sum, and a count stores the difference it made. The unused `grocery_items` list tables were left alone: a shopping list is not a running balance. Buying can record its cost as a groceries spend, taken back out if the stock write fails. "About N days left" needs three uses across at least a week in the last four weeks; what was thrown out is not use. A short to-buy list shows only what can honestly be called low. Migration applied 2026-09-14; `scripts/e2e/kitchen.mjs` passes 9/9, including a purchase cost reaching the money screen |
 | Food log → stock | **Done, live-verified** — only foods logged *as themselves* (eggs, milk, curd) are offered, and only when the person confirms they came from home: `food_logs` does not record where a meal was eaten, and food eaten out must never empty the kitchen. A log is taken from stock once, only against the item for that same food; editing or removing the log releases it. **Not built:** mixed dishes depleting ingredients, which needs `recipe_id` on logs and seeded recipes |
 
+## Cycle (period tracker, sub-phase 4d)
+
+| Item | Status |
+| --- | --- |
+| Period logging, prediction, symptoms | **Built, unit-tested, not run live** — `/cycle`, migration `20261231120000_cycle_days` (one row per day; replaces the never-used `cycle_logs`). Flow per day (spotting doesn't start a period, one gap day doesn't end one), six one-tap symptoms, a month calendar, and the next period as a range: 21–35 days after a single period, ±3 days after one or two cycles, ±max(2, spread) after three or more. Cycles under 15 or over 60 days are shown but left out of the range. No fertile-window or ovulation estimate anywhere. Design: `docs/superpowers/specs/2026-12-31-cycle-tracker-design.md` |
+| Profile switch, Dashboard tile, privacy | **Built** — real Profile toggle; tile reads "Day N of your cycle · next period around …"; "Delete all period data" works even with Cycle off, and turning Cycle off keeps data. A source-level test keeps cycle data out of the AI coach |
+| Links into fitness | **Built** — only with Cycle on: Today's Weight card explains water weight near a period, the workout card suggests a lighter option on heavy-flow or cramp days, Hydration nudges on period days; Progress feeds the existing plateau and short-term-change explanations (`inLutealPhase` renamed `nearPeriod`). Targets and the plan never change |
+| Live verification | **Not done** — the linked Supabase project (`kyfktwmpgpldvzbscooh`) does not resolve from here, so the migration is not applied, `cycle_logs` was not checked for rows before the drop, and saving was never exercised against a database. Check `select count(*) from cycle_logs` before applying |
+
 ## Phase 6–8 — Adherence, advanced, production
 
 Schema exists for habits, reviews, notifications, feedback, grocery lists,
