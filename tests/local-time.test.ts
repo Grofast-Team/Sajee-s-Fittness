@@ -22,3 +22,20 @@ describe('formatLocalTime', () => {
     expect(formatLocalTime(now, 'Not/AZone')).toBe(now.toISOString());
   });
 });
+
+describe('localDate', () => {
+  it("returns the user's calendar date just after midnight IST", async () => {
+    const { localDate } = await import('@/lib/local-time');
+    expect(localDate('Asia/Kolkata', new Date('2026-12-30T18:45:00Z'))).toBe('2026-12-31');
+  });
+
+  it('returns the previous date in a zone behind UTC', async () => {
+    const { localDate } = await import('@/lib/local-time');
+    expect(localDate('America/New_York', new Date('2026-12-31T03:00:00Z'))).toBe('2026-12-30');
+  });
+
+  it('falls back to the UTC date for an unknown zone', async () => {
+    const { localDate } = await import('@/lib/local-time');
+    expect(localDate('Not/AZone', new Date('2026-12-31T03:00:00Z'))).toBe('2026-12-31');
+  });
+});

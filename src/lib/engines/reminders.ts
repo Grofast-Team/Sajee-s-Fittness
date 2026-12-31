@@ -9,6 +9,8 @@
  * than real-clock timing.
  */
 
+import { localDate } from '@/lib/local-time';
+
 export interface ReminderRule {
   id: string;
   label: string;
@@ -24,31 +26,6 @@ export interface PlannedReminder {
   /** Identity of the day this fires for, so a second cron run the same day
    *  never raises it twice. */
   dedupeKey: string;
-}
-
-/**
- * The date, as read on a calendar in `timezone`, for the instant `now`.
- *
- * This is what makes dedup correct: a reminder fires at most once per the
- * user's own day, not the server's. Someone in Asia/Kolkata just after
- * midnight UTC is already on tomorrow's date locally, and the dedupe key
- * has to reflect that or a reminder near the UTC day boundary could
- * double-fire.
- */
-function todayDateInZone(now: Date, timezone: string): string {
-  try {
-    // en-CA formats as YYYY-MM-DD directly - no field reordering needed.
-    return new Intl.DateTimeFormat('en-CA', {
-      timeZone: timezone,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(now);
-  } catch {
-    // An unrecognised zone degrades to the server's own date rather than
-    // throwing and losing every reminder for that user.
-    return now.toISOString().slice(0, 10);
-  }
 }
 
 /**
@@ -104,7 +81,7 @@ export function planReminderNotifications(
   timezone: string,
   now: Date,
 ): PlannedReminder[] {
-  const dateStr = todayDateInZone(now, timezone);
+  const dateStr = localDate(timezone, now);
 
   return rules.map((rule) => ({
     ruleId: rule.id,

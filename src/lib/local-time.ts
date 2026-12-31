@@ -25,3 +25,26 @@ export function localClock(timezone: string, now: Date = new Date()): string {
     return `${h}:${m}`;
   }
 }
+
+/**
+ * Today's date as read on a calendar in `timezone`, as 'YYYY-MM-DD'.
+ *
+ * Same reasoning as `localClock`: someone in Asia/Kolkata just after midnight
+ * UTC is already on tomorrow's date, and anything keyed by "today" (a logged
+ * period day, a reminder's dedupe key) has to use their date, not the
+ * server's. Engines may call this only with an explicit `now`.
+ */
+export function localDate(timezone: string, now: Date = new Date()): string {
+  try {
+    // en-CA formats as YYYY-MM-DD directly - no field reordering needed.
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: timezone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(now);
+  } catch {
+    // An unrecognised zone degrades to the UTC date rather than throwing.
+    return now.toISOString().slice(0, 10);
+  }
+}
