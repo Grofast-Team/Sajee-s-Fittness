@@ -9,7 +9,7 @@ import {
   User,
 } from 'lucide-react';
 import { clsx } from 'clsx';
-import type { CategoryDefinition } from '@/lib/engines/categories';
+import { splitForBottomNav, type CategoryDefinition } from '@/lib/engines/categories';
 import { categoryIcon as resolveIcon } from '@/components/category-icon';
 
 /**
@@ -24,23 +24,6 @@ import { categoryIcon as resolveIcon } from '@/components/category-icon';
  * Icons always carry visible text labels. Icon-only navigation is a
  * recognition problem for exactly the beginner audience this app is for.
  */
-/**
- * How many top-level categories the mobile bottom bar shows directly
- * before the rest move into "More". Dashboard occupies one of the five
- * slots and More occupies another, leaving three for categories - the bar
- * never grows past five items regardless of how many categories exist.
- */
-const BOTTOM_NAV_PRIMARY_COUNT = 3;
-
-export function splitForBottomNav(
-  categories: CategoryDefinition[],
-): { primary: CategoryDefinition[]; overflow: CategoryDefinition[] } {
-  return {
-    primary: categories.slice(0, BOTTOM_NAV_PRIMARY_COUNT),
-    overflow: categories.slice(BOTTOM_NAV_PRIMARY_COUNT),
-  };
-}
-
 function useIsActive() {
   const pathname = usePathname();
   return (href: string) => pathname === href || pathname.startsWith(`${href}/`);
