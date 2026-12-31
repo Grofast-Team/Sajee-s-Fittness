@@ -30,6 +30,7 @@ const GUARDED_SITES: { file: string; exportName: string }[] = [
   { file: 'src/lib/actions/reminders.ts', exportName: 'createReminder' },
   { file: 'src/lib/actions/reminders.ts', exportName: 'setReminderActive' },
   { file: 'src/app/api/coach/route.ts', exportName: 'POST' },
+  { file: 'src/lib/actions/cycle.ts', exportName: 'saveCycleDay' },
 ];
 
 /** Extracts one exported async function's body, from its `export async
@@ -68,6 +69,18 @@ describe('guarded fitness actions', () => {
   it('deleteReminder stays ungated - deleting an existing reminder must not require an enabled category', () => {
     const source = readFileSync('src/lib/actions/reminders.ts', 'utf-8');
     const body = functionBody(source, 'deleteReminder');
+    expect(body).not.toContain('requireCategoryEnabled(');
+  });
+
+  it('clearCycleDay stays ungated - removing a logged day must not require an enabled category', () => {
+    const source = readFileSync('src/lib/actions/cycle.ts', 'utf-8');
+    const body = functionBody(source, 'clearCycleDay');
+    expect(body).not.toContain('requireCategoryEnabled(');
+  });
+
+  it('deleteAllCycleData stays ungated - deleting your period data must always work, even with Cycle off', () => {
+    const source = readFileSync('src/lib/actions/cycle.ts', 'utf-8');
+    const body = functionBody(source, 'deleteAllCycleData');
     expect(body).not.toContain('requireCategoryEnabled(');
   });
 });
