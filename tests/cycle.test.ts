@@ -210,3 +210,38 @@ describe('cycleSummary (Dashboard tile)', () => {
     );
   });
 });
+
+describe('review fixes', () => {
+  it('"Period started today" keeps symptoms and a heavier flow already logged today', async () => {
+    const { periodStartEntry } = await import('@/lib/engines/cycle');
+    expect(periodStartEntry(d('2026-12-31', 'heavy', ['cramps']), '2026-12-31')).toEqual(
+      d('2026-12-31', 'heavy', ['cramps']),
+    );
+    expect(periodStartEntry(d('2026-12-31', null, ['headache']), '2026-12-31')).toEqual(
+      d('2026-12-31', 'medium', ['headache']),
+    );
+    expect(periodStartEntry(d('2026-12-31', 'spotting'), '2026-12-31')).toEqual(d('2026-12-31', 'medium'));
+    expect(periodStartEntry(undefined, '2026-12-31')).toEqual(d('2026-12-31', 'medium'));
+  });
+
+  it('treats a day with no flow and no symptoms as a clear, not a save', async () => {
+    const { isEmptyDay } = await import('@/lib/engines/cycle');
+    expect(isEmptyDay(d('2026-12-31', null))).toBe(true);
+    expect(isEmptyDay(d('2026-12-31', null, ['acne']))).toBe(false);
+    expect(isEmptyDay(d('2026-12-31', 'spotting'))).toBe(false);
+  });
+
+  it('words the weight-card line for a period that has started, not "due soon"', async () => {
+    const { weightCardCycleNote } = await import('@/lib/engines/cycle');
+    const started = buildCycleView([d('2026-12-30', 'heavy'), d('2026-12-31', 'heavy')], '2026-12-31').today;
+    expect(started.nearPeriod).toBe(true);
+    expect(weightCardCycleNote(started)).toMatch(/has started/);
+    expect(weightCardCycleNote(started)).not.toMatch(/due soon/);
+
+    const due = buildCycleView([d('2026-11-22', 'medium'), d('2026-12-20', 'medium')], '2027-01-12').today;
+    expect(weightCardCycleNote(due)).toMatch(/due soon/);
+
+    const far = buildCycleView([d('2026-11-22', 'medium'), d('2026-12-20', 'medium')], '2026-12-28').today;
+    expect(weightCardCycleNote(far)).toBeNull();
+  });
+});

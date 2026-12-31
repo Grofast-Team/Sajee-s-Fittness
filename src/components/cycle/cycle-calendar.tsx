@@ -3,11 +3,12 @@
 import { useMemo, useState, useTransition } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
-import { saveCycleDay } from '@/lib/actions/cycle';
+import { clearCycleDay, saveCycleDay } from '@/lib/actions/cycle';
 import {
   FLOWS,
   SYMPTOMS,
   SYMPTOM_LABELS,
+  isEmptyDay,
   type CycleDay,
   type Flow,
   type Prediction,
@@ -88,12 +89,16 @@ export function CycleCalendar({
   prediction,
   todayDate,
   canSave,
+  enabled,
 }: {
   days: CycleDay[];
   prediction: Prediction | null;
   todayDate: string;
   canSave: boolean;
+  /** Cycle switched on. Off: logging is disabled but a day can still be cleared. */
+  enabled: boolean;
 }) {
+  const canLog = canSave && enabled;
   const [entries, setEntries] = useState(() => new Map(days.map((d) => [d.day, d])));
   // When the server sends fresh days (after an action revalidates the page),
   // take them - adjusting state during render, as React recommends over an effect.
@@ -117,12 +122,15 @@ export function CycleCalendar({
     setError(null);
     setEntries((m) => {
       const copy = new Map(m);
-      if (next.flow === null && next.symptoms.length === 0) copy.delete(next.day);
+      if (isEmptyDay(next)) copy.delete(next.day);
       else copy.set(next.day, next);
       return copy;
     });
     startTransition(async () => {
-      const result = await saveCycleDay({ day: next.day, flow: next.flow, symptoms: next.symptoms });
+      // An emptied day goes through the ungated clear, so it works with Cycle off.
+      const result = isEmptyDay(next)
+        ? await clearCycleDay(next.day)
+        : await saveCycleDay({ day: next.day, flow: next.flow, symptoms: next.symptoms });
       if (!result.ok) {
         setError(result.error);
         setEntries((m) => {
@@ -240,7 +248,7 @@ export function CycleCalendar({
             <Pill
               key={f}
               active={(current.flow ?? 'none') === f}
-              disabled={!canSave || pending}
+              disabled={!canLog || pending}
               onClick={() => save({ ...current, flow: f === 'none' ? null : f })}
             >
               {FLOW_LABELS[f]}
@@ -256,7 +264,7 @@ export function CycleCalendar({
             <Pill
               key={s}
               active={current.symptoms.includes(s)}
-              disabled={!canSave || pending}
+              disabled={!canLog || pending}
               onClick={() => toggleSymptom(s)}
             >
               {SYMPTOM_LABELS[s]}
@@ -268,6 +276,24 @@ export function CycleCalendar({
           <p className="mt-4 text-[13px]" style={{ color: 'var(--fg-subtle)' }}>
             Sign in to log your own days.
           </p>
+        ) : !enabled ? (
+          <div className="mt-4">
+            <p className="text-[13px]" style={{ color: 'var(--fg-subtle)' }}>
+              Cycle is switched off, so new days can&apos;t be logged. Turn it on in Profile. Your
+              past days are kept.
+            </p>
+            {entries.has(selected) ? (
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => save({ day: selected, flow: null, symptoms: [] })}
+                className="mt-3 min-h-11 px-4 text-sm font-medium"
+                style={{ borderRadius: '999px', boxShadow: 'inset 0 0 0 1px var(--line-strong)' }}
+              >
+                Clear this day
+              </button>
+            ) : null}
+          </div>
         ) : null}
         {error ? (
           <p role="alert" className="mt-4 text-[13px]" style={{ color: 'var(--alarm)' }}>

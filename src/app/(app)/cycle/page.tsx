@@ -25,6 +25,7 @@ function tierLine(p: Prediction): string | null {
 export default async function CyclePage() {
   const cycle = await getCycleData();
   const canSave = !cycle.isSample;
+  const todayEntry = cycle.days.find((d) => d.day === cycle.todayDate);
   const p = cycle.prediction;
 
   return (
@@ -53,7 +54,11 @@ export default async function CyclePage() {
             ) : (
               <p className="text-[17px]">Log your last period to see when the next one is likely.</p>
             )}
-            <PeriodStartedToday todayDate={cycle.todayDate} canSave={canSave} />
+            <PeriodStartedToday
+              todayDate={cycle.todayDate}
+              todayEntry={todayEntry}
+              canSave={canSave && cycle.enabled}
+            />
           </Panel>
 
           <Panel>
@@ -62,6 +67,7 @@ export default async function CyclePage() {
               prediction={p}
               todayDate={cycle.todayDate}
               canSave={canSave}
+              enabled={cycle.enabled}
             />
           </Panel>
         </div>

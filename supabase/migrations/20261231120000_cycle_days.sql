@@ -62,4 +62,15 @@ create policy cycle_days_delete_own on public.cycle_days
 -- cycle_logs (one row per period, from 20260829100003_tracking.sql) is
 -- replaced by cycle_days. Nothing in src/ ever read or wrote it.
 -- ---------------------------------------------------------------------------
+-- Spec section 1: if cycle_logs holds any rows, stop rather than destroy
+-- them. Convert them to cycle_days (each start..end as 'medium') first.
+do $$
+begin
+  if to_regclass('public.cycle_logs') is not null then
+    if exists (select 1 from public.cycle_logs) then
+      raise exception 'cycle_logs has rows: convert them to cycle_days before dropping (see docs/superpowers/specs/2026-12-31-cycle-tracker-design.md section 1)';
+    end if;
+  end if;
+end $$;
+
 drop table if exists public.cycle_logs;

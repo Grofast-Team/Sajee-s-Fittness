@@ -207,3 +207,28 @@ export function isLoggableDay(day: string, today: string): boolean {
   if (addDays(day, 0) !== day) return false; // 2026-02-30 rolls over to March
   return day <= today;
 }
+
+/** A day with no flow and no symptoms: saving it means clearing it. */
+export function isEmptyDay(entry: CycleDay): boolean {
+  return entry.flow === null && entry.symptoms.length === 0;
+}
+
+/**
+ * What "Period started today" saves. It must not erase what is already
+ * logged for today: symptoms are kept, and a light/medium/heavy flow already
+ * set stays as it is. Only no flow or spotting becomes medium.
+ */
+export function periodStartEntry(existing: CycleDay | undefined, today: string): CycleDay {
+  const flow = existing?.flow && existing.flow !== 'spotting' ? existing.flow : 'medium';
+  return { day: today, flow, symptoms: existing?.symptoms ?? [] };
+}
+
+/** The Today weight card's period line, or null. Days 1–2 of a period count
+ *  as "near", so the wording has to say it has started rather than "due soon". */
+export function weightCardCycleNote(today: CycleToday): string | null {
+  if (!today.nearPeriod) return null;
+  if (today.inPeriod) {
+    return 'Your period has started. Water weight often rises around now and passes on its own; the trend line already smooths most of it out.';
+  }
+  return 'Your period is due soon. Water weight often rises in the days around it and passes on its own; the trend line already smooths most of it out.';
+}

@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { Button } from '@/components/ui';
 import { deleteAllCycleData, saveCycleDay } from '@/lib/actions/cycle';
+import { periodStartEntry, type CycleDay } from '@/lib/engines/cycle';
 
 /** Two-step "Delete all period data". Works even with Cycle switched off. */
 export function DeleteCycleData({ canSave }: { canSave: boolean }) {
@@ -52,8 +53,17 @@ export function DeleteCycleData({ canSave }: { canSave: boolean }) {
   );
 }
 
-/** "Period started today": logs today as a medium-flow day. */
-export function PeriodStartedToday({ todayDate, canSave }: { todayDate: string; canSave: boolean }) {
+/** "Period started today": marks today as a flow day without erasing
+ *  symptoms or a heavier flow already logged for it. */
+export function PeriodStartedToday({
+  todayDate,
+  todayEntry,
+  canSave,
+}: {
+  todayDate: string;
+  todayEntry: CycleDay | undefined;
+  canSave: boolean;
+}) {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -64,7 +74,7 @@ export function PeriodStartedToday({ todayDate, canSave }: { todayDate: string; 
         disabled={!canSave || pending}
         onClick={() =>
           startTransition(async () => {
-            const result = await saveCycleDay({ day: todayDate, flow: 'medium', symptoms: [] });
+            const result = await saveCycleDay(periodStartEntry(todayEntry, todayDate));
             setError(result.ok ? null : result.error);
           })
         }

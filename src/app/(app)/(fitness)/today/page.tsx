@@ -10,6 +10,7 @@ import { getNextStep } from '@/lib/data/next-step';
 import { getLastPlanChange } from '@/lib/data/plan-changes';
 import { getInbox } from '@/lib/data/notifications';
 import { getCycleToday } from '@/lib/data/cycle';
+import { weightCardCycleNote } from '@/lib/engines/cycle';
 import { greeting } from '@/lib/greeting';
 import { localClock } from '@/lib/local-time';
 import { stepsToMinutes } from '@/lib/engines/steps';
@@ -348,10 +349,9 @@ export default async function TodayPage() {
                   <p className="mt-3 text-sm leading-relaxed" style={{ color: 'var(--fg-muted)' }}>
                     {day.trend.message}
                   </p>
-                  {cycle?.nearPeriod ? (
+                  {cycle && weightCardCycleNote(cycle) ? (
                     <p className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--fg)' }}>
-                      Your period is due soon. Water weight often rises in the days around it and
-                      passes on its own; the trend line already smooths most of it out.
+                      {weightCardCycleNote(cycle)}
                     </p>
                   ) : null}
                   <Why label="Why this differs from the scale">

@@ -24,6 +24,9 @@ export interface CycleData extends CycleView {
   /** The user's local date, 'YYYY-MM-DD'. */
   todayDate: string;
   isSample: boolean;
+  /** Cycle switched on in Profile. Off: past days still show and can be
+   *  cleared or deleted, but nothing new can be logged. */
+  enabled: boolean;
 }
 
 const DEFAULT_TZ = 'Asia/Kolkata';
@@ -33,7 +36,7 @@ const HISTORY_DAYS = 400;
 function sample(): CycleData {
   const todayDate = localDate(DEFAULT_TZ);
   const days = sampleCycleDays(todayDate);
-  return { ...buildCycleView(days, todayDate), days, todayDate, isSample: true };
+  return { ...buildCycleView(days, todayDate), days, todayDate, isSample: true, enabled: false };
 }
 
 function since(day: string, n: number): string {
@@ -78,8 +81,17 @@ export async function getCycleData(): Promise<CycleData> {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return sample();
 
-  const { days, todayDate } = await loadForUser(supabase, auth.user.id);
-  return { ...buildCycleView(days, todayDate), days, todayDate, isSample: false };
+  const [{ days, todayDate }, categories] = await Promise.all([
+    loadForUser(supabase, auth.user.id),
+    getEnabledCategories(supabase, auth.user.id),
+  ]);
+  return {
+    ...buildCycleView(days, todayDate),
+    days,
+    todayDate,
+    isSample: false,
+    enabled: categories.has('cycle'),
+  };
 }
 
 /** For the Today and Progress links. Null unless a signed-in user has Cycle
