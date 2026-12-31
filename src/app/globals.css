@@ -75,6 +75,12 @@
   --alarm-wash: rgb(220 38 38 / 0.08);
   --alarm-border: #fecaca;
 
+  /* Cycle category (the Phase 4 mockup pairs it with pink). Flow dots and the
+     predicted-range band on /cycle only. */
+  --cycle: #c2416b;
+  --cycle-soft: #fbe4ec;
+  --cycle-band: rgb(194 65 107 / 0.12);
+
   /* --- Radius -------------------------------------------------------- */
   --radius-control: 12px;
   --radius-card: 22px;
@@ -149,6 +155,9 @@
     --alarm: #f87171;
     --alarm-wash: rgb(248 113 113 / 0.12);
     --alarm-border: #7f1d1d;
+    --cycle: #f08aa8;
+    --cycle-soft: #4a1f2e;
+    --cycle-band: rgb(240 138 168 / 0.16);
 
     --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
     --shadow-md: 0 2px 8px rgb(0 0 0 / 0.34);
@@ -193,6 +202,9 @@
   --alarm: #f87171;
   --alarm-wash: rgb(248 113 113 / 0.12);
   --alarm-border: #7f1d1d;
+  --cycle: #f08aa8;
+  --cycle-soft: #4a1f2e;
+  --cycle-band: rgb(240 138 168 / 0.16);
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-md: 0 2px 8px rgb(0 0 0 / 0.34);
   --shadow-lg: 0 8px 28px rgb(0 0 0 / 0.45);
