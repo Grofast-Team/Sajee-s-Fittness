@@ -171,10 +171,14 @@ export function NextStepCard({
   step,
   minutes,
   compact = false,
+  cycleNote,
 }: {
   step: NextStep;
   minutes: number;
   compact?: boolean;
+  /** One optional line from the period tracker, e.g. on a heavy-flow day.
+   *  A suggestion only: it never changes the session or the plan. */
+  cycleNote?: string;
 }) {
   const { recommendation: rec } = step;
   const reasons = rec.because.length > 0 ? rec.because : step.sessionBecause;
@@ -235,6 +239,12 @@ export function NextStepCard({
               'know and record how it went — it still counts, and it still tunes what comes next.'
             : 'Your session for today, written out. Work through it at your own pace.'}
       </p>
+
+      {cycleNote ? (
+        <p className="measure mt-2 text-sm leading-relaxed" style={{ color: 'var(--fg)' }}>
+          {cycleNote}
+        </p>
+      ) : null}
 
       {/*
        * The honest gap. There are no reviewed videos yet, and rather than

@@ -9,6 +9,7 @@ import { getDayView } from '@/lib/data/day';
 import { getNextStep } from '@/lib/data/next-step';
 import { getLastPlanChange } from '@/lib/data/plan-changes';
 import { getInbox } from '@/lib/data/notifications';
+import { getCycleToday } from '@/lib/data/cycle';
 import { greeting } from '@/lib/greeting';
 import { localClock } from '@/lib/local-time';
 import { stepsToMinutes } from '@/lib/engines/steps';
@@ -39,12 +40,21 @@ export const metadata = { title: 'Today — FitCoach' };
  * layout with wider cards.
  */
 export default async function TodayPage() {
-  const [day, step, planChange, inbox] = await Promise.all([
+  const [day, step, planChange, inbox, cycle] = await Promise.all([
     getDayView(),
     getNextStep(),
     getLastPlanChange(),
     getInbox(),
+    getCycleToday(),
   ]);
+
+  // Period-tracker lines. getCycleToday() is null unless Cycle is switched on,
+  // so with Cycle off Today is exactly as it was. None of these change a
+  // target or the plan; they only explain or suggest.
+  const cycleWorkoutNote =
+    cycle && (cycle.todayFlow === 'heavy' || cycle.todaySymptoms.includes('cramps'))
+      ? 'Heavy flow or cramps today? A walk or the easier variant of each exercise counts.'
+      : undefined;
 
   const stepsShort = day.stepsToday === null ? null : Math.max(0, day.stepTarget - day.stepsToday);
 
@@ -223,7 +233,7 @@ export default async function TodayPage() {
 
           {/* Today's movement, chosen rather than fixed. Compact here — the
               full session, with demonstrations, lives on Activity. */}
-          <NextStepCard step={step} minutes={step.sessionMinutes} compact />
+          <NextStepCard step={step} minutes={step.sessionMinutes} compact cycleNote={cycleWorkoutNote} />
 
           {/* Numbering is justified here: this is a genuine priority order, not
               decoration. Item one matters more than item four. */}
@@ -338,6 +348,12 @@ export default async function TodayPage() {
                   <p className="mt-3 text-sm leading-relaxed" style={{ color: 'var(--fg-muted)' }}>
                     {day.trend.message}
                   </p>
+                  {cycle?.nearPeriod ? (
+                    <p className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--fg)' }}>
+                      Your period is due soon. Water weight often rises in the days around it and
+                      passes on its own; the trend line already smooths most of it out.
+                    </p>
+                  ) : null}
                   <Why label="Why this differs from the scale">
                     Your most recent reading was{' '}
                     <span className="data">
@@ -364,6 +380,11 @@ export default async function TodayPage() {
                 consumedMl={day.waterToday}
                 targetMl={day.waterMl}
               />
+              {cycle?.inPeriod ? (
+                <p className="mt-3 text-sm" style={{ color: 'var(--fg-muted)' }}>
+                  On period days it helps to keep up with water.
+                </p>
+              ) : null}
             </Section>
           </Panel>
 

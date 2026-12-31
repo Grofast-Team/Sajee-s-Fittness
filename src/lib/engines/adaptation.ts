@@ -247,7 +247,10 @@ export interface PlateauInput {
   stepTrendDown: boolean;
   sleepBelowTarget: boolean;
   cycleTracked: boolean;
-  inLutealPhase: boolean;
+  /** A period is due within days, or under way (from the cycle engine).
+   *  Deliberately not a 'luteal phase' flag: that would mean estimating
+   *  ovulation, which this app never does. */
+  nearPeriod: boolean;
   recentDietChange: boolean;
   waistChangedCm: number | null;
 }
@@ -341,12 +344,12 @@ export function detectPlateau(input: PlateauInput): PlateauResult {
     });
   }
 
-  if (input.cycleTracked && input.inLutealPhase) {
+  if (input.cycleTracked && input.nearPeriod) {
     checks.push({
       label: 'Cycle phase',
       finding:
-        'You are in the part of your cycle where water retention commonly masks fat loss on the ' +
-        'scale. This often resolves on its own within a week.',
+        'Your period is due soon or under way. Water retention around it commonly masks fat loss ' +
+        'on the scale, and it usually passes within a week.',
       likelihood: 'medium',
     });
   }
