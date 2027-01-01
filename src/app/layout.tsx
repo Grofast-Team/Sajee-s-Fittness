@@ -28,7 +28,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   // Light only: the app is white and purple whatever the phone's setting.
-  themeColor: '#ffffff',
+  themeColor: '#2a0a47',
   colorScheme: 'light',
 };
 

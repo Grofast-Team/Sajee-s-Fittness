@@ -15,17 +15,17 @@ the design stays quiet so that the one moment of uncertainty stands out.
 
 ## Palette
 
-A white page and one accent: a deep royal purple. The app is light only — white and purple whatever the phone's setting (user's choice, 2027-01-01).
+A white page and one accent: a deep royal purple. The app is light only — white and purple whatever the phone's setting (user's choice, 2027-01-01). No pale lavender surfaces: the top bar, sidebar, login header and buttons are deep purple; pages and cards are white with a purple border (user's choice, 2027-01-01, "white + strong dark purple").
 It carries progress, navigation and the primary action. Amber carries doubt,
 and nothing else may use it.
 
 | Token | Value | Role |
 | --- | --- | --- |
-| `--primary` | `#4F1D86` | primary actions, progress, active navigation, links |
-| `--primary-dark` | `#3A1366` | text on light purple, hover |
+| `--primary` | `#3D1163` | primary actions, progress, active navigation, links |
+| `--primary-dark` | `#2A0A47` | text on light purple, hover |
 | `--primary-light` | `#EFE5FA` | active nav background, empty progress track |
 | `--bg` | `#FFFFFF` | the page |
-| `--panel` | `#F7F4F8` | sections: a faint tint, no border, no shadow |
+| `--panel` | `#FFFFFF` | sections: white cards with a purple border (`--primary-border`) |
 | `--surface` | `#FFFFFF` | controls inside sections (inputs, outline buttons) |
 | `--accent-surface` | `#3D1163` | the one bold surface per screen (Today's ring) |
 | `--fg` / `--fg-muted` / `--fg-subtle` | `#1F1A24` / `#665D6D` / `#8C8392` | text |

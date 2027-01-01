@@ -32,12 +32,12 @@ function useIsActive() {
 /** The brand mark. A ring, because the ring is what the app is. */
 function Wordmark() {
   return (
-    <span className="flex items-center gap-2">
+    <span className="flex items-center gap-2" style={{ color: '#ffffff' }}>
       <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden>
-        <circle cx="8" cy="8" r="5.5" stroke="var(--primary)" strokeWidth="2" opacity="0.25" />
-        <path d="M8 2.5a5.5 5.5 0 0 1 5.5 5.5" stroke="var(--primary)" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="8" cy="8" r="5.5" stroke="currentColor" strokeWidth="2" opacity="0.3" />
+        <path d="M8 2.5a5.5 5.5 0 0 1 5.5 5.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       </svg>
-      <span className="display text-[21px]">My Buddy</span>
+      <span className="display text-[21px]" style={{ color: '#ffffff' }}>My Buddy</span>
     </span>
   );
 }
@@ -59,8 +59,8 @@ export function Sidebar({ categories }: { categories: CategoryDefinition[] }) {
 
   return (
     <aside
-      className="fixed inset-y-0 left-0 z-40 hidden w-(--sidebar-w) flex-col lg:flex"
-      style={{ background: 'var(--panel)' }}
+      className="on-accent fixed inset-y-0 left-0 z-40 hidden w-(--sidebar-w) flex-col lg:flex"
+      style={{ background: 'var(--accent-surface)' }}
     >
       <div className="px-5 py-6">
         <Link href="/dashboard" className="inline-flex" aria-label="My Buddy, go to dashboard">
@@ -145,11 +145,8 @@ export function Sidebar({ categories }: { categories: CategoryDefinition[] }) {
 export function MobileHeader() {
   return (
     <header
-      className="sticky top-0 z-30 border-b backdrop-blur lg:hidden"
-      style={{
-        background: 'color-mix(in srgb, var(--surface) 88%, transparent)',
-        borderColor: 'var(--line)',
-      }}
+      className="sticky top-0 z-30 lg:hidden"
+      style={{ background: 'var(--primary-dark)' }}
     >
       <div className="gutter flex h-14 items-center justify-between">
         <Link href="/dashboard" className="inline-flex" aria-label="My Buddy, go to dashboard">
@@ -159,7 +156,7 @@ export function MobileHeader() {
           href="/settings"
           aria-label="Settings"
           className="-mr-2 flex size-11 items-center justify-center rounded-full transition-colors duration-200"
-          style={{ color: 'var(--fg-muted)' }}
+          style={{ color: '#ffffff' }}
         >
           <Settings size={20} aria-hidden />
         </Link>
@@ -196,10 +193,21 @@ export function BottomNav({ categories }: { categories: CategoryDefinition[] }) 
               <Link
                 href={route}
                 aria-current={active ? 'page' : undefined}
-                className="flex min-h-[3.75rem] flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium transition-colors duration-200"
+                className={clsx(
+                  'flex min-h-[3.75rem] flex-col items-center justify-center gap-1 py-2 text-[11px] transition-colors duration-200',
+                  active ? 'font-semibold' : 'font-medium',
+                )}
                 style={{ color: active ? 'var(--primary)' : 'var(--fg-subtle)' }}
               >
-                <Icon size={21} strokeWidth={active ? 2.4 : 1.8} aria-hidden />
+                <span
+                  className="flex h-7 w-12 items-center justify-center rounded-full"
+                  style={{
+                    background: active ? 'var(--primary)' : undefined,
+                    color: active ? '#ffffff' : undefined,
+                  }}
+                >
+                  <Icon size={19} strokeWidth={active ? 2.4 : 1.8} aria-hidden />
+                </span>
                 {label}
               </Link>
             </li>

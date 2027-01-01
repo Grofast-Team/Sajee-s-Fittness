@@ -15,7 +15,7 @@ export function AuthForm({ configured }: { configured: boolean }) {
   const [state, formAction, pending] = useActionState<AuthState, FormData>(signIn, {});
 
   return (
-    <Panel feature>
+    <Panel feature className="shadow-(--shadow-lg)">
       <form action={formAction} className="space-y-4">
         <Field label="Username" htmlFor="username">
           <input

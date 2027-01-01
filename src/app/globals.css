@@ -33,15 +33,16 @@
      between the two being small; a stronger blue page makes white cards shout
      and gets tiring across a day of use. */
   --bg: #ffffff;
-  --ground: #f2ecf8;
+  --ground: #f1eff4;
   --surface: #ffffff;
   --surface-raised: #ffffff;
-  /* Sections sit on a faint aubergine tint on a white page: no border, no
-     shadow. Controls inside them stay on --surface, which is white. */
-  --panel: #f8f5fc;
-  --accent-surface: #3d1163;
-  --line: #ece4f4;
-  --line-strong: #d8c9e8;
+  /* No pale lavender surfaces (user's choice, 2027-01-01): sections are white
+     cards with a purple border; deep purple carries the header, menu and
+     buttons. */
+  --panel: #ffffff;
+  --accent-surface: #2e0b52;
+  --line: #e6ddf0;
+  --line-strong: #c9b3e3;
 
   /* --- Text ---------------------------------------------------------- */
   --fg: #1b1224;
@@ -51,12 +52,12 @@
   --on-dark: #faf7fb;
 
   /* --- Primary ------------------------------------------------------- */
-  --primary: #4f1d86;
-  --primary-dark: #3a1366;
-  --primary-light: #efe5fa;
-  --primary-tint: #f8f3fd;
-  --primary-wash: rgb(79 29 134 / 0.08);
-  --primary-border: #d9c6ef;
+  --primary: #3d1163;
+  --primary-dark: #2a0a47;
+  --primary-light: #ede4f7;
+  --primary-tint: #ffffff;
+  --primary-wash: rgb(61 17 99 / 0.08);
+  --primary-border: #cdb6e6;
 
   /* --- Semantic ------------------------------------------------------ */
   /* Amber — estimated, uncertain, moderate confidence. */

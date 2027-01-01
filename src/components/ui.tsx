@@ -93,7 +93,7 @@ export function Section({
 }
 
 /**
- * A section on a faint tint of the accent, with no border or shadow. The
+ * A white section with a purple border, no shadow. The
  * accent tone is the screen's one bold surface; see .on-accent.
  *
  * Radius steps with importance rather than being one value everywhere: 16px for
@@ -113,7 +113,7 @@ export function Panel({
   as?: 'div' | 'article' | 'li' | 'section';
 }) {
   const tones = {
-    plain: { background: 'var(--panel)', borderColor: 'transparent' },
+    plain: { background: 'var(--panel)', borderColor: 'var(--primary-border)' },
     accent: { background: 'var(--accent-surface)', borderColor: 'transparent' },
     primary: { background: 'var(--primary-light)', borderColor: 'var(--primary-border)' },
     signal: { background: 'var(--signal-wash)', borderColor: 'var(--signal-border)' },
