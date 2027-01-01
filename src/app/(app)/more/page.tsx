@@ -6,7 +6,7 @@ import { supabaseConfigured } from '@/lib/config';
 import { getEnabledCategories } from '@/lib/data/categories';
 import { splitForBottomNav, visibleCategories } from '@/lib/engines/categories';
 
-export const metadata = { title: 'More — FitCoach' };
+export const metadata = { title: 'More — My Buddy' };
 
 /**
  * The mobile bottom bar's overflow.

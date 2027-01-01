@@ -7,7 +7,7 @@ import { supabaseConfigured } from '@/lib/config';
 import { getEnabledCategories } from '@/lib/data/categories';
 import { CATEGORIES } from '@/lib/engines/categories';
 
-export const metadata = { title: 'Profile — FitCoach' };
+export const metadata = { title: 'Profile — My Buddy' };
 
 /** One plain line under each category's name: what it covers, not a pitch. */
 const DESCRIPTIONS: Record<string, string> = {

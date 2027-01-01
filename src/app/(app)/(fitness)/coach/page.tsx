@@ -4,7 +4,7 @@ import { CoachChat } from '@/components/coach-chat';
 import { getDayView } from '@/lib/data/day';
 import { aiConfigured } from '@/lib/config';
 
-export const metadata = { title: 'Coach — FitCoach' };
+export const metadata = { title: 'Coach — My Buddy' };
 
 /**
  * The coach.

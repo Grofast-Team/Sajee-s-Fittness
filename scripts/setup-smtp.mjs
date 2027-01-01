@@ -16,7 +16,7 @@
  *   SMTP_USER=you@gmail.com                 \
  *   SMTP_PASS="abcd efgh ijkl mnop"         \
  *   SMTP_SENDER_EMAIL=you@gmail.com         \
- *   SMTP_SENDER_NAME=FitCoach               \
+ *   SMTP_SENDER_NAME=My Buddy               \
  *   node scripts/setup-smtp.mjs
  *
  * Gmail / Google Workspace notes:
@@ -25,7 +25,7 @@
  *     2-Step Verification to be switched on first).
  *   - SMTP_SENDER_EMAIL must equal SMTP_USER. Gmail rewrites the From header to
  *     the authenticated account, so a different address is silently replaced.
- *     The display name is still yours: mail arrives as "FitCoach <you@gmail.com>".
+ *     The display name is still yours: mail arrives as "My Buddy <you@gmail.com>".
  *   - Use port 587 (STARTTLS), not 465. Supabase's mailer fails against Gmail's
  *     implicit-SSL port and surfaces only a generic "Error sending recovery
  *     email" 500, with nothing in the response to say the port was the cause.
@@ -59,7 +59,7 @@ const {
   SMTP_USER,
   SMTP_PASS,
   SMTP_SENDER_EMAIL,
-  SMTP_SENDER_NAME = 'FitCoach',
+  SMTP_SENDER_NAME = 'My Buddy',
 } = process.env;
 
 const API = `https://api.supabase.com/v1/projects/${ref}/config/auth`;

@@ -3,7 +3,7 @@ import { SignOutButton } from '@/components/settings-actions';
 import { createClient } from '@/lib/supabase/server';
 import { supabaseConfigured } from '@/lib/config';
 
-export const metadata = { title: 'Set up — FitCoach' };
+export const metadata = { title: 'Set up — My Buddy' };
 
 /**
  * Setup.

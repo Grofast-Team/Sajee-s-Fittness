@@ -7,7 +7,7 @@ import { getMoneyTrends } from '@/lib/data/money-trends';
 import { formatRupees } from '@/lib/engines/money';
 import type { MoneyTrends } from '@/lib/engines/money-trends';
 
-export const metadata = { title: 'Money trends — FitCoach' };
+export const metadata = { title: 'Money trends — My Buddy' };
 
 const pct = (share: number) => `${Math.round(share * 100)}%`;
 const about = (paise: number) => formatRupees(Math.round(paise / 100) * 100);

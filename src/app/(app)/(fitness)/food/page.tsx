@@ -10,7 +10,7 @@ import { getDayView } from '@/lib/data/day';
 import { getRecentFoods } from '@/lib/data/recent-foods';
 import { aiConfigured, supabaseConfigured } from '@/lib/config';
 
-export const metadata = { title: 'Food — FitCoach' };
+export const metadata = { title: 'Food — My Buddy' };
 
 /**
  * The food screen.

@@ -3,7 +3,7 @@ import { SignOutButton } from '@/components/settings-actions';
 import { createClient } from '@/lib/supabase/server';
 import { supabaseConfigured } from '@/lib/config';
 
-export const metadata = { title: 'Welcome — FitCoach' };
+export const metadata = { title: 'Welcome — My Buddy' };
 
 /**
  * The one screen between confirming an account and reaching the app.

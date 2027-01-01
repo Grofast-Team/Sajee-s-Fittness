@@ -37,7 +37,7 @@ const serverUrl = process.env.CAP_SERVER_URL ?? 'https://sajees-fittness.vercel.
 
 const config: CapacitorConfig = {
   appId: 'com.grofast.fitcoach',
-  appName: 'FitCoach',
+  appName: 'My Buddy',
 
   /*
    * Required by the CLI even though nothing is served from it. It holds only

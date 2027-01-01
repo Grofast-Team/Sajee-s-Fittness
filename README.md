@@ -1,4 +1,4 @@
-# FitCoach
+# My Buddy
 
 A personalised fat-loss coaching app that answers one question better than a
 generic tracker:

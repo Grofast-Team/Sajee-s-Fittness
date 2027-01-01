@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { AuthForm } from '@/components/auth-form';
 import { supabaseConfigured } from '@/lib/config';
 
-export const metadata = { title: 'Sign in — FitCoach' };
+export const metadata = { title: 'Sign in — My Buddy' };
 
 /**
  * The front door: the name, one line, the form. Nothing to read before
@@ -26,7 +26,7 @@ export default function LoginPage() {
             className="display text-[28px]"
             style={{ color: 'var(--primary)', letterSpacing: '-0.02em' }}
           >
-            FitCoach
+            My Buddy
           </p>
           <p className="mt-2 text-[15px]" style={{ color: 'var(--fg-muted)' }}>
             Welcome. Sign in to continue.

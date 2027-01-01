@@ -5,7 +5,7 @@ import { KitchenBoard } from '@/components/kitchen';
 import { getKitchen } from '@/lib/data/pantry';
 import { formatQuantity } from '@/lib/engines/pantry';
 
-export const metadata = { title: 'Kitchen — FitCoach' };
+export const metadata = { title: 'Kitchen — My Buddy' };
 
 /**
  * What is at home, and how long it lasts.

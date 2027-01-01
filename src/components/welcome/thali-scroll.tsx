@@ -138,7 +138,7 @@ export function ThaliScroll() {
       <div ref={track} className={s.track} style={{ ['--p' as string]: 0 }}>
         <div className={s.stage}>
           <div className={s.hint}>
-            <span className={s.brand}>FitCoach</span>
+            <span className={s.brand}>My Buddy</span>
             <Link href="/login" className={s.signin}>
               Sign in
             </Link>

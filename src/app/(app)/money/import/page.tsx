@@ -4,7 +4,7 @@ import { Badge, Panel, PageHeader, Section, Unavailable, Why } from '@/component
 import { CsvUpload } from '@/components/csv-upload';
 import { getImports } from '@/lib/data/bank-import';
 
-export const metadata = { title: 'Import a statement — FitCoach' };
+export const metadata = { title: 'Import a statement — My Buddy' };
 
 /**
  * Bringing a bank statement in.

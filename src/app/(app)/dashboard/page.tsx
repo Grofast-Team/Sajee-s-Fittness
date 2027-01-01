@@ -12,7 +12,7 @@ import { getCycleData } from '@/lib/data/cycle';
 import { cycleSummary } from '@/lib/engines/cycle-summary';
 import { CategoryBadge } from '@/components/category-icon';
 
-export const metadata = { title: 'Dashboard — FitCoach' };
+export const metadata = { title: 'Dashboard — My Buddy' };
 
 /**
  * The generic home screen.

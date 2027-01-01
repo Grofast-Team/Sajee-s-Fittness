@@ -19,7 +19,7 @@ const display = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: 'FitCoach',
+  title: 'My Buddy',
   description:
     'A fat-loss coach built around your food, your budget and the time you actually have.',
 };

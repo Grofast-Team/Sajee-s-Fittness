@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ThaliScroll } from '@/components/welcome/thali-scroll';
 
 export const metadata = {
-  title: 'FitCoach: fat loss around your food, budget and time',
+  title: 'My Buddy: fat loss around your food, budget and time',
   description:
     'A fat-loss coach that starts from the food already on your plate and tells you what it knows and what it is guessing.',
 };

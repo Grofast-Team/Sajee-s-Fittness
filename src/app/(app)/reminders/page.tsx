@@ -2,7 +2,7 @@ import { Panel, PageHeader, Section } from '@/components/ui';
 import { RemindersPanel } from '@/components/reminders-panel';
 import { getReminderRules } from '@/lib/data/reminders';
 
-export const metadata = { title: 'Reminders — FitCoach' };
+export const metadata = { title: 'Reminders — My Buddy' };
 
 /**
  * Not route-guarded by category the way Fitness is - matching /money, the

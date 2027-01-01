@@ -15,7 +15,7 @@ import { progressStepGoal, stepsToMinutes } from '@/lib/engines/steps';
 import { activityKcal } from '@/lib/engines/energy';
 import { supabaseConfigured } from '@/lib/config';
 
-export const metadata = { title: 'Activity — FitCoach' };
+export const metadata = { title: 'Activity — My Buddy' };
 
 /**
  * The activity screen.

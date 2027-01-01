@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-export const metadata = { title: 'Not found — FitCoach' };
+export const metadata = { title: 'Not found — My Buddy' };
 
 export default function NotFound() {
   return (

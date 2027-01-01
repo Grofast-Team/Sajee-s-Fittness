@@ -6,7 +6,7 @@ import { getDayView } from '@/lib/data/day';
 import { createClient } from '@/lib/supabase/server';
 import { supabaseConfigured } from '@/lib/config';
 
-export const metadata = { title: 'Settings — FitCoach' };
+export const metadata = { title: 'Settings — My Buddy' };
 
 /**
  * Settings.

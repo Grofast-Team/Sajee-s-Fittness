@@ -37,7 +37,7 @@ function Wordmark() {
         <circle cx="8" cy="8" r="5.5" stroke="var(--primary)" strokeWidth="2" opacity="0.25" />
         <path d="M8 2.5a5.5 5.5 0 0 1 5.5 5.5" stroke="var(--primary)" strokeWidth="2" strokeLinecap="round" />
       </svg>
-      <span className="display text-[21px]">FitCoach</span>
+      <span className="display text-[21px]">My Buddy</span>
     </span>
   );
 }
@@ -63,7 +63,7 @@ export function Sidebar({ categories }: { categories: CategoryDefinition[] }) {
       style={{ background: 'var(--panel)' }}
     >
       <div className="px-5 py-6">
-        <Link href="/dashboard" className="inline-flex" aria-label="FitCoach, go to dashboard">
+        <Link href="/dashboard" className="inline-flex" aria-label="My Buddy, go to dashboard">
           <Wordmark />
         </Link>
       </div>
@@ -152,7 +152,7 @@ export function MobileHeader() {
       }}
     >
       <div className="gutter flex h-14 items-center justify-between">
-        <Link href="/dashboard" className="inline-flex" aria-label="FitCoach, go to dashboard">
+        <Link href="/dashboard" className="inline-flex" aria-label="My Buddy, go to dashboard">
           <Wordmark />
         </Link>
         <Link

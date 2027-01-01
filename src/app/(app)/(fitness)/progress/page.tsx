@@ -12,7 +12,7 @@ import { scoreAdherence } from '@/lib/engines/adherence';
 import { getNutritionHistory } from '@/lib/data/nutrition-history';
 import { NutritionHistoryChart } from '@/components/nutrition-history-chart';
 
-export const metadata = { title: 'Progress — FitCoach' };
+export const metadata = { title: 'Progress — My Buddy' };
 
 /**
  * The progress screen.

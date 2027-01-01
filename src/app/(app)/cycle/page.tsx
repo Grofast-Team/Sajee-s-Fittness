@@ -7,7 +7,7 @@ import { getCycleData } from '@/lib/data/cycle';
 import { formatRange } from '@/lib/engines/cycle-summary';
 import type { Prediction } from '@/lib/engines/cycle';
 
-export const metadata = { title: 'Cycle — FitCoach' };
+export const metadata = { title: 'Cycle — My Buddy' };
 
 function tierLine(p: Prediction): string | null {
   if (p.tier === 'typical') return 'Rough: based on typical cycles, not yet yours.';

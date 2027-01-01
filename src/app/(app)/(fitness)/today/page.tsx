@@ -23,7 +23,7 @@ const MEAL_LABEL: Record<ScheduledMeal, string> = {
   dinner: 'Dinner',
 };
 
-export const metadata = { title: 'Today — FitCoach' };
+export const metadata = { title: 'Today — My Buddy' };
 
 /**
  * The home screen.

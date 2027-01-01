@@ -5,7 +5,7 @@ import { Panel, PageHeader } from '@/components/ui';
 import { ImportReview } from '@/components/import-review';
 import { getImportReview } from '@/lib/data/bank-import';
 
-export const metadata = { title: 'Review an import — FitCoach' };
+export const metadata = { title: 'Review an import — My Buddy' };
 
 export default async function ImportReviewPage({ params }: { params: Promise<{ batchId: string }> }) {
   const { batchId } = await params;

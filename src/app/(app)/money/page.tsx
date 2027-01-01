@@ -54,7 +54,7 @@ function CategoryBar({ category, totalPaise }: { category: CategoryTotal; totalP
   );
 }
 
-export const metadata = { title: 'Money — FitCoach' };
+export const metadata = { title: 'Money — My Buddy' };
 
 const EMOJI = new Map(CATEGORIES.map((c) => [c.id, c.emoji]));
 
