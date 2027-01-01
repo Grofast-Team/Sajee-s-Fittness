@@ -25,7 +25,14 @@ export function OnboardingName({ initialName }: { initialName: string }) {
     setPending(true);
     setError(null);
 
-    const result = await completeMinimalSignup({ displayName: name });
+    let result: Awaited<ReturnType<typeof completeMinimalSignup>>;
+    try {
+      result = await completeMinimalSignup({ displayName: name });
+    } catch {
+      // A thrown action (a server error, a dropped connection) would
+      // otherwise leave the button spinning forever with no way forward.
+      result = { ok: false, error: 'We could not save that. Please try again.' };
+    }
     if (result.ok) {
       // Not /dashboard - that route does not exist yet. This is the same
       // destination the old nine-step interview sent people to, and stays

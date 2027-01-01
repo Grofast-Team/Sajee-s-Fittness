@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { minimalSignupSchema } from '@/lib/actions/onboarding-name';
+import { minimalSignupSchema } from '@/lib/onboarding-name-schema';
 
 describe('minimalSignupSchema', () => {
   it('accepts an ordinary name', () => {

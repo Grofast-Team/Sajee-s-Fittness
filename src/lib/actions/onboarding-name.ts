@@ -1,9 +1,9 @@
 'use server';
 
-import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { supabaseConfigured } from '@/lib/config';
+import { minimalSignupSchema } from '@/lib/onboarding-name-schema';
 
 /**
  * The one thing required before reaching the app at all.
@@ -22,10 +22,6 @@ import { supabaseConfigured } from '@/lib/config';
  */
 
 export type MinimalSignupResult = { ok: true } | { ok: false; error: string };
-
-export const minimalSignupSchema = z.object({
-  displayName: z.string().trim().min(1).max(80),
-});
 
 export async function completeMinimalSignup(input: unknown): Promise<MinimalSignupResult> {
   if (!supabaseConfigured) {
