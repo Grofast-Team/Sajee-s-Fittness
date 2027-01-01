@@ -27,14 +27,29 @@ const SYNONYMS: Record<string, string> = {
   yoghurt: 'dairy',
   ghee: 'dairy',
   butter: 'dairy',
+  cream: 'dairy',
+  whey: 'dairy',
+  casein: 'dairy',
   wheat: 'gluten',
   atta: 'gluten',
   maida: 'gluten',
+  barley: 'gluten',
+  rye: 'gluten',
+  coeliac: 'gluten',
+  celiac: 'gluten',
   eggs: 'egg',
   peanut: 'peanuts',
   groundnut: 'peanuts',
   groundnuts: 'peanuts',
   soya: 'soy',
+  soybean: 'soy',
+  soybeans: 'soy',
+  til: 'sesame',
+  prawn: 'shellfish',
+  prawns: 'shellfish',
+  shrimp: 'shellfish',
+  crab: 'shellfish',
+  lobster: 'shellfish',
   almond: 'nuts',
   almonds: 'nuts',
   cashew: 'nuts',
@@ -45,11 +60,30 @@ const SYNONYMS: Record<string, string> = {
   'tree nuts': 'nuts',
 };
 
+/**
+ * Allergies that, declared on their own, are read as covering more than one
+ * tag. Someone who types only "nuts" may well mean peanuts too, and guessing
+ * wrong in that direction is the one that hurts, so the check errs wide.
+ */
+const ALSO_COVERS: Record<string, string[]> = {
+  nuts: ['peanuts'],
+  seafood: ['fish', 'shellfish'],
+};
+
+function singular(word: string): string {
+  return word.endsWith('s') ? word.slice(0, -1) : word;
+}
+
 /** The foods.allergens tag a free-text term stands for, or the trimmed,
  *  lowercased term itself when it is not a known synonym. */
 export function canonicalAllergen(term: string): string {
-  const t = term.trim().toLowerCase();
+  const t = term.trim().toLowerCase().replace(/\s+/g, ' ');
   return SYNONYMS[t] ?? t;
+}
+
+/** Equal as tags, allowing a simple plural on either side ("mustards"). */
+function sameTag(a: string, b: string): boolean {
+  return a === b || singular(a) === singular(b);
 }
 
 export interface AllergenFacts {
@@ -66,9 +100,13 @@ export function matchesAllergy(userAllergy: string, food: AllergenFacts): string
   const mine = canonicalAllergen(userAllergy);
   if (!mine) return null;
 
-  if (food.allergens.some((a) => canonicalAllergen(a) === mine)) return mine;
-  if (mine === 'dairy' && food.containsDairy) return 'dairy';
-  if (mine === 'egg' && food.containsEgg) return 'egg';
+  const covered = [mine, ...(ALSO_COVERS[mine] ?? [])];
+  for (const raw of food.allergens) {
+    const tag = canonicalAllergen(raw);
+    if (covered.some((c) => sameTag(c, tag))) return tag;
+  }
+  if (covered.includes('dairy') && food.containsDairy) return 'dairy';
+  if (covered.some((c) => sameTag(c, 'egg')) && food.containsEgg) return 'egg';
   return null;
 }
 

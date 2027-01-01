@@ -123,7 +123,7 @@ Live verification performed:
 | Nutrition confidence reflects data quality, not just portion | **Done** — a weighed portion of an unverified food now reports a range, because the scale measures the mass and not the recipe |
 | Photo capture UI with scale instructions | **Done** |
 | Coach context builder | **Done** |
-| Coach chat endpoint | **Not built** — UI states this plainly |
+| Coach chat endpoint | **Built, not yet run live** — `/api/coach`: the model classifies the message into one of seven intents and extracts only what was said; a pure handler in `src/lib/coach/` decides the answer from real data; a second call frames it in one sentence, and a flagged safety concern replaces that sentence with fixed text. Allergies typed in everyday words ("milk", "eggs", "prawns", "til") are matched to food tags, and a plain "nuts" or "seafood" allergy is read widely (peanuts; fish and shellfish), workouts are filtered by equipment, safety flags and avoid-jumping, and a user with no plan is refused rather than answered from the sample profile. `budget_meal` stays unavailable; what-to-eat ranks on protein fit and cost only; remembered facts are returned but not stored. Unit-tested (756 tests across the suite) and builds; **never called against a live model or database**, because no AI key is configured here and the linked Supabase project no longer resolves |
 | Voice logging | **Not built** — schema ready, shown as unavailable |
 
 ## Money
@@ -161,6 +161,15 @@ Two rules the food estimate is built on, both worth keeping:
 | --- | --- |
 | Kitchen stock | **Done, live-verified** — `/kitchen`, migration `20260903120017`. `pantry_items` is what is kept and `pantry_movements` is what happened to it (bought, used, thrown out, counted); on hand is their sum, and a count stores the difference it made. The unused `grocery_items` list tables were left alone: a shopping list is not a running balance. Buying can record its cost as a groceries spend, taken back out if the stock write fails. "About N days left" needs three uses across at least a week in the last four weeks; what was thrown out is not use. A short to-buy list shows only what can honestly be called low. Migration applied 2026-09-14; `scripts/e2e/kitchen.mjs` passes 9/9, including a purchase cost reaching the money screen |
 | Food log → stock | **Done, live-verified** — only foods logged *as themselves* (eggs, milk, curd) are offered, and only when the person confirms they came from home: `food_logs` does not record where a meal was eaten, and food eaten out must never empty the kitchen. A log is taken from stock once, only against the item for that same food; editing or removing the log releases it. **Not built:** mixed dishes depleting ingredients, which needs `recipe_id` on logs and seeded recipes |
+
+## Cycle (period tracker, sub-phase 4d)
+
+| Item | Status |
+| --- | --- |
+| Period logging, prediction, symptoms | **Built, unit-tested, not run live** — `/cycle`, migration `20261231120000_cycle_days` (one row per day; replaces the never-used `cycle_logs`). Flow per day (spotting doesn't start a period, one gap day doesn't end one), six one-tap symptoms, a month calendar, and the next period as a range: 21–35 days after a single period, ±3 days after one or two cycles, ±max(2, spread) after three or more. Cycles under 15 or over 60 days are shown but left out of the range. No fertile-window or ovulation estimate anywhere. Design: `docs/superpowers/specs/2026-12-31-cycle-tracker-design.md` |
+| Profile switch, Dashboard tile, privacy | **Built** — real Profile toggle; tile reads "Day N of your cycle · next period around …"; "Delete all period data" works even with Cycle off, and turning Cycle off keeps data. With Cycle off the editor says so and logging is disabled, but a day can still be cleared. Marking "period started today" keeps symptoms or a heavier flow already logged for today. A source-level test keeps cycle data out of the AI coach |
+| Links into fitness | **Built** — only with Cycle on: Today's Weight card explains water weight near a period (saying the period has started on days 1–2, not "due soon"), the workout card suggests a lighter option on heavy-flow or cramp days, Hydration nudges on period days; Progress feeds the existing plateau and short-term-change explanations (`inLutealPhase` renamed `nearPeriod`). Targets and the plan never change |
+| Live verification | **Not done** — the linked Supabase project (`kyfktwmpgpldvzbscooh`) does not resolve from here, so the migration is not applied and saving was never exercised against a database. `cycle_logs` was not checked for rows, but the migration now raises instead of dropping it if it holds any |
 
 ## Phase 6–8 — Adherence, advanced, production
 

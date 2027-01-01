@@ -1,11 +1,10 @@
 import Link from 'next/link';
 import { Settings, User } from 'lucide-react';
 import { Panel, PageHeader } from '@/components/ui';
-import { splitForBottomNav } from '@/components/app-nav';
 import { createClient } from '@/lib/supabase/server';
 import { supabaseConfigured } from '@/lib/config';
 import { getEnabledCategories } from '@/lib/data/categories';
-import { visibleCategories } from '@/lib/engines/categories';
+import { splitForBottomNav, visibleCategories } from '@/lib/engines/categories';
 
 export const metadata = { title: 'More — FitCoach' };
 

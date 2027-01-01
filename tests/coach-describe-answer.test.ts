@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { describeCoachAnswer } from '@/lib/coach/describe-answer';
-import type { CoachAnswer } from '@/lib/coach/types';
 
 describe('describeCoachAnswer', () => {
   it('states the food, portion and whether it fits, for single_food', () => {

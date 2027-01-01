@@ -15,7 +15,7 @@
  */
 
 @theme {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* Breakpoints. Four, not a dozen — see the brief's §83.
      lg is where the sidebar replaces the bottom bar. */
@@ -32,27 +32,31 @@
   /* Very light blue page, white cards. The premium feel comes from the gap
      between the two being small; a stronger blue page makes white cards shout
      and gets tiring across a day of use. */
-  --bg: #f8fafc;
-  --ground: #eff6ff;
+  --bg: #ffffff;
+  --ground: #f1ecf3;
   --surface: #ffffff;
   --surface-raised: #ffffff;
-  --line: #e2e8f0;
-  --line-strong: #cbd5e1;
+  /* Sections sit on a faint aubergine tint on a white page: no border, no
+     shadow. Controls inside them stay on --surface, which is white. */
+  --panel: #f7f4f8;
+  --accent-surface: #5b3d66;
+  --line: #ece6ee;
+  --line-strong: #d9d0dd;
 
   /* --- Text ---------------------------------------------------------- */
-  --fg: #0f172a;
-  --fg-muted: #64748b;
-  --fg-subtle: #94a3b8;
+  --fg: #1f1a24;
+  --fg-muted: #665d6d;
+  --fg-subtle: #8c8392;
   --on-primary: #ffffff;
-  --on-dark: #f8fafc;
+  --on-dark: #faf7fb;
 
   /* --- Primary ------------------------------------------------------- */
-  --primary: #2563eb;
-  --primary-dark: #1d4ed8;
-  --primary-light: #eff6ff;
-  --primary-tint: #f5f9ff;
-  --primary-wash: rgb(37 99 235 / 0.08);
-  --primary-border: #bfdbfe;
+  --primary: #5b3d66;
+  --primary-dark: #48304f;
+  --primary-light: #f1eaf3;
+  --primary-tint: #f8f4f9;
+  --primary-wash: rgb(91 61 102 / 0.08);
+  --primary-border: #dccde1;
 
   /* --- Semantic ------------------------------------------------------ */
   /* Amber — estimated, uncertain, moderate confidence. */
@@ -71,17 +75,38 @@
   --alarm-wash: rgb(220 38 38 / 0.08);
   --alarm-border: #fecaca;
 
+  /* Cycle category (the Phase 4 mockup pairs it with pink). Flow dots and the
+     predicted-range band on /cycle only. */
+  --cycle: #c2416b;
+  --cycle-soft: #fbe4ec;
+  --cycle-band: rgb(194 65 107 / 0.12);
+
+  /* Category colours: one hue per category, used for its icon and tint on
+     the Dashboard and Profile, never to carry meaning. Icon on its soft
+     tint is at least 4:1 in light and 5.8:1 in dark, above the 3:1 an icon
+     needs; never set body text in these. */
+  --cat-money: #b45309;
+  --cat-money-soft: #fcefdc;
+  --cat-fitness: #0f766e;
+  --cat-fitness-soft: #dcf1ee;
+  --cat-reminders: #a2337a;
+  --cat-reminders-soft: #f8e4f0;
+  --cat-checklist: #15803d;
+  --cat-checklist-soft: #e0f2e6;
+  --cat-cycle: #c2416b;
+  --cat-cycle-soft: #fbe4ec;
+
   /* --- Radius -------------------------------------------------------- */
-  --radius-control: 10px;
-  --radius-card: 16px;
-  --radius-feature: 20px;
+  --radius-control: 12px;
+  --radius-card: 22px;
+  --radius-feature: 28px;
 
   /* --- Shadows ------------------------------------------------------- */
   /* Barely there. Cards are separated by a border first and a shadow second;
      heavy floating cards are what make a health app feel like a toy. */
-  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.04);
-  --shadow-md: 0 2px 8px rgb(15 23 42 / 0.06);
-  --shadow-lg: 0 8px 28px rgb(15 23 42 / 0.1);
+  --shadow-sm: 0 0 0 transparent;
+  --shadow-md: 0 1px 2px rgb(31 26 36 / 0.04), 0 8px 24px rgb(31 26 36 / 0.06);
+  --shadow-lg: 0 2px 6px rgb(31 26 36 / 0.06), 0 18px 48px rgb(31 26 36 / 0.12);
 
   /* --- Layout -------------------------------------------------------- */
   --sidebar-w: 15.5rem;
@@ -112,24 +137,26 @@
   :root:not([data-theme='light']) {
     color-scheme: dark;
 
-    --bg: #0b1220;
-    --ground: #172033;
-    --surface: #111a2b;
-    --surface-raised: #162034;
-    --line: #1e293b;
-    --line-strong: #334155;
+    --bg: #141117;
+    --ground: #2a2430;
+    --surface: #221d27;
+    --surface-raised: #272130;
+    --panel: #1c1820;
+    --accent-surface: #3b2944;
+    --line: #2d2733;
+    --line-strong: #3e3646;
 
-    --fg: #e8edf5;
-    --fg-muted: #94a3b8;
-    --fg-subtle: #64748b;
+    --fg: #ede7f0;
+    --fg-muted: #aaa0b0;
+    --fg-subtle: #82788a;
 
-    --primary: #60a5fa;
-    --primary-dark: #3b82f6;
-    --primary-light: #172554;
-    --primary-tint: #0f1e3d;
-    --primary-wash: rgb(96 165 250 / 0.12);
-    --primary-border: #1e3a8a;
-    --on-primary: #06142c;
+    --primary: #cdb1d8;
+    --primary-dark: #e0cbe8;
+    --primary-light: #2e2335;
+    --primary-tint: #221a28;
+    --primary-wash: rgb(205 177 216 / 0.12);
+    --primary-border: #4a3a52;
+    --on-primary: #1f1424;
 
     --signal: #fbbf24;
     --signal-bright: #fcd34d;
@@ -143,6 +170,19 @@
     --alarm: #f87171;
     --alarm-wash: rgb(248 113 113 / 0.12);
     --alarm-border: #7f1d1d;
+    --cycle: #f08aa8;
+    --cycle-soft: #4a1f2e;
+    --cycle-band: rgb(240 138 168 / 0.16);
+    --cat-money: #fbbf24;
+    --cat-money-soft: #3a2a10;
+    --cat-fitness: #5eead4;
+    --cat-fitness-soft: #12302c;
+    --cat-reminders: #f2a6d4;
+    --cat-reminders-soft: #3d1d33;
+    --cat-checklist: #6ee7a0;
+    --cat-checklist-soft: #12301f;
+    --cat-cycle: #f08aa8;
+    --cat-cycle-soft: #4a1f2e;
 
     --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
     --shadow-md: 0 2px 8px rgb(0 0 0 / 0.34);
@@ -159,22 +199,24 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0b1220;
-  --ground: #172033;
-  --surface: #111a2b;
-  --surface-raised: #162034;
-  --line: #1e293b;
-  --line-strong: #334155;
-  --fg: #e8edf5;
-  --fg-muted: #94a3b8;
-  --fg-subtle: #64748b;
-  --primary: #60a5fa;
-  --primary-dark: #3b82f6;
-  --primary-light: #172554;
-  --primary-tint: #0f1e3d;
-  --primary-wash: rgb(96 165 250 / 0.12);
-  --primary-border: #1e3a8a;
-  --on-primary: #06142c;
+  --bg: #141117;
+  --ground: #2a2430;
+  --surface: #221d27;
+  --surface-raised: #272130;
+  --panel: #1c1820;
+  --accent-surface: #3b2944;
+  --line: #2d2733;
+  --line-strong: #3e3646;
+  --fg: #ede7f0;
+  --fg-muted: #aaa0b0;
+  --fg-subtle: #82788a;
+  --primary: #cdb1d8;
+  --primary-dark: #e0cbe8;
+  --primary-light: #2e2335;
+  --primary-tint: #221a28;
+  --primary-wash: rgb(205 177 216 / 0.12);
+  --primary-border: #4a3a52;
+  --on-primary: #1f1424;
   --signal: #fbbf24;
   --signal-bright: #fcd34d;
   --signal-wash: rgb(251 191 36 / 0.14);
@@ -185,6 +227,19 @@
   --alarm: #f87171;
   --alarm-wash: rgb(248 113 113 / 0.12);
   --alarm-border: #7f1d1d;
+  --cycle: #f08aa8;
+  --cycle-soft: #4a1f2e;
+  --cycle-band: rgb(240 138 168 / 0.16);
+  --cat-money: #fbbf24;
+  --cat-money-soft: #3a2a10;
+  --cat-fitness: #5eead4;
+  --cat-fitness-soft: #12302c;
+  --cat-reminders: #f2a6d4;
+  --cat-reminders-soft: #3d1d33;
+  --cat-checklist: #6ee7a0;
+  --cat-checklist-soft: #12301f;
+  --cat-cycle: #f08aa8;
+  --cat-cycle-soft: #4a1f2e;
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-md: 0 2px 8px rgb(0 0 0 / 0.34);
   --shadow-lg: 0 8px 28px rgb(0 0 0 / 0.45);
@@ -212,15 +267,43 @@ body {
 }
 
 /*
- * Display type. Inter at a tight track and a heavier optical weight — one
- * family doing two jobs. A second display face was removed: it cost a font
- * download on what may be a shared 4G hotspot, and Inter set properly carries
- * the headings on its own.
+ * Display type. Fraunces, a soft-cornered serif, for page titles, section
+ * headings and the one big number on a screen. Everything else is Figtree.
+ * Two families with clearly different jobs: the serif gives the calm,
+ * considered voice a personal coach should have; the sans keeps every label
+ * and form legible on a cheap phone.
  */
 .display {
-  font-weight: 640;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 450;
+  font-variation-settings: "SOFT" 60, "WONK" 0;
+  letter-spacing: -0.012em;
+  line-height: 1.12;
+}
+
+/*
+ * The one bold surface. Inside it the tokens are redefined, so the ring, the
+ * text and the button invert without any component knowing it is there.
+ */
+.on-accent {
+  --fg: #fbf8fc;
+  --fg-muted: #e2d4e7;
+  --fg-subtle: #c7b3ce;
+  --ground: rgb(255 255 255 / 0.16);
+  --line: rgb(255 255 255 / 0.18);
+  --primary: #f4e9f6;
+  --primary-dark: #ffffff;
+  --primary-light: rgb(255 255 255 / 0.14);
+  --on-primary: #3f2848;
+  --surface: rgb(255 255 255 / 0.1);
+  --signal: #fcd34d;
+  color: var(--fg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .on-accent {
+    --on-primary: #2a1b31;
+  }
 }
 
 /*

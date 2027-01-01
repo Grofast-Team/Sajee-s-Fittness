@@ -1,0 +1,295 @@
+/*
+ * The thali scene. Every moving value is driven by one custom property, --p,
+ * the scroll progress through the pinned section (0 → 1), written by
+ * thali-scroll.tsx. Stage-local progress values (--a, --b, --c) are derived
+ * from it here so the choreography lives in one place.
+ */
+
+.track {
+  position: relative;
+  height: 420vh;
+  background: radial-gradient(120% 80% at 50% 30%, #3b2944 0%, #241829 55%, #170f1b 100%);
+  color: #f6eff8;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  perspective: 1400px;
+  perspective-origin: 50% 35%;
+
+  /* Stage progress, each clamped 0..1 */
+  --a: clamp(0, calc((var(--p) - 0.12) / 0.28), 1); /* tilt + lift */
+  --b: clamp(0, calc((var(--p) - 0.46) / 0.22), 1); /* bowls leave */
+  --c: clamp(0, calc((var(--p) - 0.62) / 0.26), 1); /* ring fills */
+}
+
+/* A slow warm light that drifts with the scroll, like a lamp over a table. */
+.glow {
+  position: absolute;
+  width: 90vmin;
+  height: 90vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(233 169 59 / 0.22), transparent 62%);
+  transform: translate(calc(-12vmin + var(--p) * 24vmin), calc(-8vmin + var(--p) * 10vmin));
+  pointer-events: none;
+}
+
+.scene {
+  position: relative;
+  width: min(60vmin, 520px);
+  aspect-ratio: 1;
+  margin-bottom: 22vh;
+  transform-style: preserve-3d;
+  transform: translateY(calc(var(--a) * 4vmin - var(--c) * 4vmin))
+    rotateX(calc(var(--a) * 58deg - var(--c) * 58deg)) rotateZ(calc(var(--p) * -40deg))
+    scale(calc(1 - var(--c) * 0.18));
+}
+
+/* Brushed steel plate */
+.plate {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      transparent 0 62%,
+      rgb(255 255 255 / 0.08) 62.5% 63%,
+      transparent 63.5%
+    ),
+    conic-gradient(from 30deg, #b9b3bd, #e9e5ec, #9e97a3, #dcd7df, #aaa3ae, #ece8ef, #b9b3bd);
+  box-shadow:
+    inset 0 0 0 1.2vmin rgb(255 255 255 / 0.18),
+    inset 0 0 6vmin rgb(0 0 0 / 0.35),
+    0 4vmin 8vmin rgb(0 0 0 / 0.45);
+  opacity: calc(1 - var(--c));
+}
+
+/* The plate's rim turns into the calorie ring */
+.ring {
+  position: absolute;
+  inset: -2%;
+  width: 104%;
+  height: 104%;
+  transform: rotate(-90deg);
+  opacity: var(--b);
+}
+.ringTrack {
+  stroke: rgb(255 255 255 / 0.12);
+}
+.ringFill {
+  stroke: #fcd34d;
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: calc(100 - var(--c) * 82);
+  stroke-linecap: round;
+}
+
+.bowl {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  aspect-ratio: 1;
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--a) * var(--lift)))
+    translate(calc(var(--b) * var(--dx)), calc(var(--b) * var(--dy))) scale(calc(1 - var(--b) * 0.6));
+  opacity: calc(1 - var(--b));
+}
+
+.katori {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 200deg, #a8a1ad, #efebf1, #9a93a0, #d9d4dc, #a8a1ad);
+  box-shadow: 0 calc(var(--a) * 3vmin) calc(var(--a) * 5vmin) rgb(0 0 0 / 0.4);
+}
+.food {
+  position: absolute;
+  inset: 11%;
+  border-radius: 50%;
+  background: var(--food);
+  box-shadow: inset 0 -1vmin 2vmin rgb(0 0 0 / 0.25);
+}
+/* Flat items like roti sit straight on the plate */
+.flat .katori {
+  display: none;
+}
+.flat .food {
+  inset: 0;
+}
+
+/* Labels stand up off the plate, facing the viewer */
+.label {
+  position: absolute;
+  left: 50%;
+  bottom: 104%;
+  display: grid;
+  white-space: nowrap;
+  text-align: center;
+  font-size: clamp(11px, 1.5vmin, 13px);
+  line-height: 1.3;
+  padding: 0.4em 0.85em;
+  border-radius: 12px;
+  background: rgb(23 15 27 / 0.72);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  transform: translateX(-50%) rotateZ(calc(var(--p) * 40deg)) rotateX(calc(var(--a) * -58deg));
+  transform-origin: 50% 100%;
+  opacity: clamp(0, calc(var(--a) * 3 - 1.6 - var(--b) * 4), 1);
+}
+.label strong {
+  font-weight: 600;
+}
+.est {
+  color: #fcd34d;
+}
+
+/* Captions: three lines of copy that cross-fade as the scene changes */
+.captions {
+  position: absolute;
+  inset: auto 0 7vh 0;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: 0 1.5rem;
+  pointer-events: none;
+}
+.caption {
+  grid-area: 1 / 1;
+  max-width: 34ch;
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease;
+}
+.caption h1,
+.caption h2 {
+  font-family: var(--font-display);
+  font-weight: 420;
+  font-variation-settings:
+    'SOFT' 80,
+    'opsz' 96;
+  font-size: clamp(2rem, 5.2vw, 3.75rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.caption p {
+  margin: 0.8rem auto 0;
+  max-width: 40ch;
+  font-size: clamp(15px, 1.7vw, 17px);
+  line-height: 1.55;
+  color: rgb(246 239 248 / 0.72);
+}
+.caption[data-on='false'] {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+/* Centre read-out that appears inside the finished ring */
+.readout {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  opacity: var(--c);
+  transform: rotateZ(calc(var(--p) * 40deg)) scale(calc(0.9 + var(--c) * 0.1));
+}
+.readout b {
+  font-family: var(--font-display);
+  font-weight: 450;
+  font-variation-settings: 'SOFT' 60;
+  font-size: clamp(2.5rem, 9vmin, 4.5rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.readout span {
+  margin-top: 0.4rem;
+  font-size: 15px;
+  color: rgb(246 239 248 / 0.7);
+}
+
+.hint {
+  position: absolute;
+  top: 1.5rem;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 clamp(1.25rem, 4vw, 3rem);
+  font-size: 14px;
+}
+.brand {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+}
+.signin {
+  color: inherit;
+  text-decoration: none;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.22);
+}
+.signin:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+.signin:focus-visible {
+  outline: 2px solid #fcd34d;
+  outline-offset: 3px;
+}
+
+/* No motion: show the finished, labelled plate and the first caption. */
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    --a: 1 !important;
+    --b: 0 !important;
+    --c: 0 !important;
+    --p: 0 !important;
+  }
+  .caption {
+    transition: none;
+  }
+}
+
+/* Night hands over to the app's white page instead of cutting to it. */
+.handover {
+  height: 22vh;
+  background: linear-gradient(to bottom, #1b1220, var(--bg));
+}
+
+/* Phones: a bigger plate, and shorter labels (price only) so they don't collide. */
+@media (max-width: 640px) {
+  .scene {
+    width: 84vw;
+    margin-bottom: 16vh;
+  }
+  .label {
+    font-size: 11px;
+    padding: 0.35em 0.7em;
+  }
+  .label > span {
+    display: none;
+  }
+}
+.phonePrice {
+  display: none;
+  color: #fcd34d;
+  font-weight: 400;
+}
+@media (max-width: 640px) {
+  .phonePrice {
+    display: inline;
+  }
+}

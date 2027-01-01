@@ -1,0 +1,10 @@
+# Local tooling and scratch; never part of the app.
+.claude
+.superpowers
+.playwright-mcp
+.vercel
+coverage
+# Secrets stay out of every upload; production values live in Vercel's settings.
+.env*
+!.env.example
+*.pem

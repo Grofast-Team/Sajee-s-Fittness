@@ -113,7 +113,7 @@ describe('detectPlateau', () => {
       trend: trend(0, { direction: 'holding', daysOfData: 5 }),
       loggingCompleteness: 0.9,
       stepTrendDown: false, sleepBelowTarget: false,
-      cycleTracked: false, inLutealPhase: false,
+      cycleTracked: false, nearPeriod: false,
       recentDietChange: false, waistChangedCm: null,
     });
     expect(r.isPlateau).toBe(false);
@@ -125,7 +125,7 @@ describe('detectPlateau', () => {
       trend: trend(-0.4, { direction: 'losing' }),
       loggingCompleteness: 0.9,
       stepTrendDown: false, sleepBelowTarget: false,
-      cycleTracked: false, inLutealPhase: false,
+      cycleTracked: false, nearPeriod: false,
       recentDietChange: false, waistChangedCm: null,
     });
     expect(r.isPlateau).toBe(false);
@@ -136,7 +136,7 @@ describe('detectPlateau', () => {
       trend: flat,
       loggingCompleteness: 0.95,
       stepTrendDown: false, sleepBelowTarget: false,
-      cycleTracked: false, inLutealPhase: false,
+      cycleTracked: false, nearPeriod: false,
       recentDietChange: false, waistChangedCm: -2,
     });
     expect(r.isPlateau).toBe(true);
@@ -148,11 +148,24 @@ describe('detectPlateau', () => {
       trend: flat,
       loggingCompleteness: 0.6,
       stepTrendDown: true, sleepBelowTarget: true,
-      cycleTracked: false, inLutealPhase: false,
+      cycleTracked: false, nearPeriod: false,
       recentDietChange: false, waistChangedCm: null,
     });
     expect(r.checks[r.checks.length - 1].label).toMatch(/metabolic/i);
     expect(r.checks[0].label).toMatch(/logging/i);
+  });
+
+  it('explains a period near or under way without any ovulation wording', () => {
+    const r = detectPlateau({
+      trend: flat,
+      loggingCompleteness: 0.95,
+      stepTrendDown: false, sleepBelowTarget: false,
+      cycleTracked: true, nearPeriod: true,
+      recentDietChange: false, waistChangedCm: null,
+    });
+    const check = r.checks.find((c) => c.label === 'Cycle phase');
+    expect(check).toBeDefined();
+    expect(check!.finding).not.toMatch(/luteal|ovulat/i);
   });
 });
 

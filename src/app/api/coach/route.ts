@@ -122,7 +122,7 @@ export async function POST(request: Request) {
   // it does not answer at all (design spec, "Degradation").
   if (ctx.isSample) {
     return NextResponse.json(
-      { error: 'sample_data', message: 'Finish setting up your plan before chatting with the coach.' },
+      { error: 'needs_plan', message: 'Finish setting up your plan before chatting with the coach.' },
       { status: 409 },
     );
   }
@@ -310,7 +310,14 @@ export async function POST(request: Request) {
           .order('name', { ascending: true })
           .limit(200);
         if (ctx.diet === 'vegan') query = query.eq('is_vegan', true);
-        else if (ctx.diet === 'vegetarian' || ctx.diet === 'jain') query = query.eq('is_vegetarian', true);
+        // Every pattern that excludes meat is held to at least is_vegetarian.
+        // That is stricter than eggetarian or pescatarian need (egg and fish
+        // dishes drop out too) and looser than Jain (onion, garlic and root
+        // vegetables are not modelled), but it never suggests meat to
+        // someone who does not eat it.
+        else if (['vegetarian', 'eggetarian', 'pescatarian', 'jain'].includes(ctx.diet)) {
+          query = query.eq('is_vegetarian', true);
+        }
         const { data: foodRows } = await query;
 
         const candidates = eatNowPool((foodRows ?? []) as EatNowRow[], {

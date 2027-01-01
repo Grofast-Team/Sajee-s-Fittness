@@ -76,7 +76,7 @@ export default async function SettingsPage() {
                         style={{
                           background: 'var(--primary)',
                           color: 'var(--on-primary)',
-                          borderRadius: 'var(--radius-control)',
+                          borderRadius: '999px',
                         }}
                       >
                         Sign in

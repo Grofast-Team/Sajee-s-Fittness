@@ -61,6 +61,31 @@ describe('matchesAllergy', () => {
     expect(matchesAllergy('eggs', food({ containsDairy: true }))).toBeNull();
   });
 
+  it('knows the everyday words for every tag, not only the common ones', () => {
+    expect(matchesAllergy('whey', food({ allergens: ['dairy'] }))).toBe('dairy');
+    expect(matchesAllergy('cream', food({ allergens: ['dairy'] }))).toBe('dairy');
+    expect(matchesAllergy('coeliac', food({ allergens: ['gluten'] }))).toBe('gluten');
+    expect(matchesAllergy('barley', food({ allergens: ['gluten'] }))).toBe('gluten');
+    expect(matchesAllergy('soybeans', food({ allergens: ['soy'] }))).toBe('soy');
+    expect(matchesAllergy('til', food({ allergens: ['sesame'] }))).toBe('sesame');
+    expect(matchesAllergy('prawns', food({ allergens: ['shellfish'] }))).toBe('shellfish');
+  });
+
+  it('errs on the side of caution for a plain "nut" allergy, covering peanuts too', () => {
+    expect(matchesAllergy('nut', food({ allergens: ['peanuts'] }))).toBe('peanuts');
+    expect(matchesAllergy('nuts', food({ allergens: ['peanuts'] }))).toBe('peanuts');
+    expect(matchesAllergy('nuts', food({ allergens: ['nuts'] }))).toBe('nuts');
+  });
+
+  it('treats a seafood allergy as covering both fish and shellfish', () => {
+    expect(matchesAllergy('seafood', food({ allergens: ['fish'] }))).toBe('fish');
+    expect(matchesAllergy('seafood', food({ allergens: ['shellfish'] }))).toBe('shellfish');
+  });
+
+  it('handles a simple plural for a tag it has no synonyms for', () => {
+    expect(matchesAllergy('mustards', food({ allergens: ['mustard'] }))).toBe('mustard');
+  });
+
   it('ignores a blank allergy entry', () => {
     expect(matchesAllergy('  ', food({ allergens: ['dairy'], containsDairy: true }))).toBeNull();
   });

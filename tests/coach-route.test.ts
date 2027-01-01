@@ -227,7 +227,7 @@ describe.skipIf(!rlsConfigured)('/api/coach against the live project', () => {
     const { status, body } = await ask('What should I eat now?');
 
     expect(status).toBe(409);
-    expect(body.error).toBe('sample_data');
+    expect(body.error).toBe('needs_plan');
     expect(shared.generateObject).not.toHaveBeenCalled();
   });
 }, 60_000);

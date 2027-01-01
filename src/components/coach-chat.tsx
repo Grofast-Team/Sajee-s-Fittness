@@ -67,17 +67,20 @@ export function CoachChat({ prompts }: { prompts: string[] }) {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Ask the coach anything..."
+          aria-label="Ask the coach"
+          maxLength={500}
           className={inputClass}
           style={inputStyle}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && message.trim() && !pending) ask(message.trim());
           }}
         />
-        <Button disabled={pending || !message.trim()} onClick={() => ask(message.trim())}>
+        <Button aria-label="Send" disabled={pending || !message.trim()} onClick={() => ask(message.trim())}>
           {pending ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Send size={16} aria-hidden />}
         </Button>
       </div>
 
+      <div aria-live="polite">
       {pending ? (
         <p className="mt-4 text-sm" style={{ color: 'var(--fg-subtle)' }}>
           Thinking...
@@ -92,6 +95,7 @@ export function CoachChat({ prompts }: { prompts: string[] }) {
           {renderAnswerCard(result.answer)}
         </div>
       ) : null}
+      </div>
     </div>
   );
 }
@@ -148,6 +152,7 @@ function renderAnswerCard(answer: CoachAnswer | null) {
       return (
         <p className="text-[13px]" style={{ color: 'var(--fg-muted)' }}>
           Swap {answer.original as string} for {answer.substitute as string} (ratio {answer.ratio as number}:1).
+          {answer.note ? ` ${answer.note as string}` : null}
         </p>
       );
     case 'workout':
@@ -159,11 +164,14 @@ function renderAnswerCard(answer: CoachAnswer | null) {
       );
     case 'recovery':
       return (
-        <ul className="list-disc space-y-1 pl-4 text-[13px]" style={{ color: 'var(--fg-muted)' }}>
-          {(answer.steps as string[]).map((s) => (
-            <li key={s}>{s}</li>
-          ))}
-        </ul>
+        <div className="text-[13px]" style={{ color: 'var(--fg-muted)' }}>
+          <p className="font-medium">{answer.headline as string}</p>
+          <ul className="mt-1 list-disc space-y-1 pl-4">
+            {(answer.steps as string[]).map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ul>
+        </div>
       );
     case 'unavailable':
       return (

@@ -158,7 +158,7 @@ export const OWNER_TABLES = [
   'step_logs',
   'sleep_logs',
   'water_logs',
-  'cycle_logs',
+  'cycle_days',
   'food_logs',
   'ai_food_analyses',
   'meal_plans',

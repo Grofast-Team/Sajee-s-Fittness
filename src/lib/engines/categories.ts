@@ -79,3 +79,20 @@ export function isCategoryVisible(key: string, enabled: ReadonlySet<string>): bo
 export function visibleCategories(enabled: ReadonlySet<string>): CategoryDefinition[] {
   return CATEGORIES.filter((c) => isCategoryVisible(c.key, enabled));
 }
+
+/**
+ * How many top-level categories the mobile bottom bar shows directly
+ * before the rest move into "More". Dashboard occupies one of the five
+ * slots and More occupies another, leaving three for categories - the bar
+ * never grows past five items regardless of how many categories exist.
+ */
+const BOTTOM_NAV_PRIMARY_COUNT = 3;
+
+export function splitForBottomNav(
+  categories: CategoryDefinition[],
+): { primary: CategoryDefinition[]; overflow: CategoryDefinition[] } {
+  return {
+    primary: categories.slice(0, BOTTOM_NAV_PRIMARY_COUNT),
+    overflow: categories.slice(BOTTOM_NAV_PRIMARY_COUNT),
+  };
+}

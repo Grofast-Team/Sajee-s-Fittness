@@ -3,6 +3,7 @@ import { SampleBanner } from '@/components/sample-banner';
 import { WeightEntry } from '@/components/quick-entry';
 import { TrendChart } from '@/components/trend-chart';
 import { getDayView } from '@/lib/data/day';
+import { getCycleToday } from '@/lib/data/cycle';
 import { explainShortTermChange } from '@/lib/engines/trend';
 import { detectPlateau } from '@/lib/engines/adaptation';
 import { getPatterns } from '@/lib/data/patterns';
@@ -24,11 +25,14 @@ export const metadata = { title: 'Progress — FitCoach' };
  * chart is a misleading one — the same slope reads as steeper in a narrow box.
  */
 export default async function ProgressPage() {
-  const [day, patterns, nutritionHistory] = await Promise.all([
+  const [day, patterns, nutritionHistory, cycle] = await Promise.all([
     getDayView(),
     getPatterns(),
     getNutritionHistory(),
+    getCycleToday(),
   ]);
+  // Null unless Cycle is on; then the water-weight explanation can mention it.
+  const aroundPeriod = !!cycle && (cycle.nearPeriod || cycle.inPeriod);
   const { trend } = day;
   const points = trend.points;
 
@@ -43,15 +47,15 @@ export default async function ProgressPage() {
   const last = points[points.length - 1];
   const prev = points[points.length - 2];
   const dayDelta = last && prev ? Math.round((last.raw - prev.raw) * 10) / 10 : null;
-  const explanation = dayDelta !== null ? explainShortTermChange(dayDelta, 1) : null;
+  const explanation = dayDelta !== null ? explainShortTermChange(dayDelta, 1, { menstrualPhase: aroundPeriod }) : null;
 
   const plateau = detectPlateau({
     trend,
     loggingCompleteness: day.isSample ? 0.82 : 1,
     stepTrendDown: false,
     sleepBelowTarget: false,
-    cycleTracked: false,
-    inLutealPhase: false,
+    cycleTracked: cycle?.tracked ?? false,
+    nearPeriod: aroundPeriod,
     recentDietChange: false,
     waistChangedCm: day.waist?.changeCm ?? null,
   });

@@ -130,7 +130,7 @@ export function WeekPlan({ week, canSave }: { week: WeekView; canSave: boolean }
             style={{
               background: 'var(--primary)',
               color: 'var(--on-primary)',
-              borderRadius: 'var(--radius-control)',
+              borderRadius: '999px',
             }}
           >
             <Check size={16} aria-hidden /> Record how it went
