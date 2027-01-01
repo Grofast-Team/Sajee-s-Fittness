@@ -51,7 +51,7 @@ try {
   const page = await context.newPage();
 
   await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
-  await page.fill('#email', email);
+  await page.fill('#username', email);
   await page.fill('#password', password);
   await page.click('button[type="submit"]');
   await page.waitForURL(/\/today/, { timeout: 60_000 });

@@ -50,7 +50,7 @@ try {
   const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
 
   await page.goto(`${BASE}/login`, { waitUntil: 'networkidle' });
-  await page.fill('#email', email);
+  await page.fill('#username', email);
   await page.fill('#password', password);
   await page.click('button[type="submit"]');
   await page.waitForURL(/\/onboarding-name/, { timeout: 60_000 });
