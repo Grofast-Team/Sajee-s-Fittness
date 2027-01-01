@@ -4,6 +4,8 @@ An honest account of what exists, what is partial, and what has not been built.
 The brief's rule 98 applies to this document as much as to the UI: nothing is
 described as working that has not been run.
 
+As of 2027-01-01 the production site (sajees-fittness.vercel.app) is connected to the live Supabase project, not sample mode. `scripts/e2e/live-smoke.mjs` passes 5/5 against it: sign in, the name step, Today, and a glass of water reaching `water_logs`. Connecting it found the name step crashing for every new user (a non-function export from a `use server` file), now fixed and guarded by `tests/use-server-exports.test.ts`.
+
 Verified by `npm test` (515 passing), `npm run build` (clean), `eslint` and
 `tsc` (clean), and against a live Supabase project, not only in sample mode.
 
@@ -169,7 +171,7 @@ Two rules the food estimate is built on, both worth keeping:
 | Period logging, prediction, symptoms | **Built, unit-tested, not run live** — `/cycle`, migration `20261231120000_cycle_days` (one row per day; replaces the never-used `cycle_logs`). Flow per day (spotting doesn't start a period, one gap day doesn't end one), six one-tap symptoms, a month calendar, and the next period as a range: 21–35 days after a single period, ±3 days after one or two cycles, ±max(2, spread) after three or more. Cycles under 15 or over 60 days are shown but left out of the range. No fertile-window or ovulation estimate anywhere. Design: `docs/superpowers/specs/2026-12-31-cycle-tracker-design.md` |
 | Profile switch, Dashboard tile, privacy | **Built** — real Profile toggle; tile reads "Day N of your cycle · next period around …"; "Delete all period data" works even with Cycle off, and turning Cycle off keeps data. With Cycle off the editor says so and logging is disabled, but a day can still be cleared. Marking "period started today" keeps symptoms or a heavier flow already logged for today. A source-level test keeps cycle data out of the AI coach |
 | Links into fitness | **Built** — only with Cycle on: Today's Weight card explains water weight near a period (saying the period has started on days 1–2, not "due soon"), the workout card suggests a lighter option on heavy-flow or cramp days, Hydration nudges on period days; Progress feeds the existing plateau and short-term-change explanations (`inLutealPhase` renamed `nearPeriod`). Targets and the plan never change |
-| Live verification | **Not done** — the linked Supabase project (`kyfktwmpgpldvzbscooh`) does not resolve from here, so the migration is not applied and saving was never exercised against a database. `cycle_logs` was not checked for rows, but the migration now raises instead of dropping it if it holds any |
+| Live verification | **Migration applied 2027-01-01** — `cycle_logs` held 0 rows and was dropped; `cycle_days` exists with RLS on and four policies. Saving a cycle day through the UI has not been exercised live yet |
 
 ## Phase 6–8 — Adherence, advanced, production
 
