@@ -21,20 +21,21 @@ function block(selector: string): string {
 const topLevel = CATEGORIES.filter((c) => !c.parentKey);
 
 describe('category colours and icons', () => {
-  const blocks = {
-    light: block(':root'),
-    'dark (system)': block(":root:not([data-theme='light'])"),
-    'dark (chosen)': block(":root[data-theme='dark']"),
-  };
+  it('defines a colour and a soft tint for every category', () => {
+    const root = block(':root');
+    for (const c of topLevel) {
+      expect(root, `--cat-${c.key}`).toMatch(new RegExp(`--cat-${c.key}:`));
+      expect(root, `--cat-${c.key}-soft`).toMatch(new RegExp(`--cat-${c.key}-soft:`));
+    }
+  });
 
-  for (const [name, text] of Object.entries(blocks)) {
-    it(`defines a colour and a soft tint for every category in ${name}`, () => {
-      for (const c of topLevel) {
-        expect(text, `--cat-${c.key}`).toMatch(new RegExp(`--cat-${c.key}:`));
-        expect(text, `--cat-${c.key}-soft`).toMatch(new RegExp(`--cat-${c.key}-soft:`));
-      }
-    });
-  }
+  // The app is white and purple whatever the phone's setting (user's choice,
+  // 2027-01-01). A dark block coming back would restyle it on dark phones.
+  it('has no dark theme', () => {
+    expect(css).not.toMatch(/prefers-color-scheme:\s*dark/);
+    expect(css).not.toMatch(/data-theme=['"]dark['"]/);
+    expect(block(':root')).toMatch(/color-scheme:\s*light/);
+  });
 
   it('gives every category, Coach included, a real icon rather than the fallback', () => {
     for (const c of CATEGORIES) {

@@ -5,10 +5,10 @@
  *
  * Two ideas run through the system:
  *
- * 1. Blue is the resting state. It carries progress, navigation and primary
- *    actions — the things that are settled. It is never applied just to look
- *    branded, which is why most of the interface is white on very light blue
- *    rather than blue on blue.
+ * 1. Royal purple is the resting state, on white. It carries progress,
+ *    navigation and primary actions — the things that are settled. The app
+ *    is light only, by the user's choice: white and purple everywhere, with
+ *    no dark theme.
  * 2. Amber means "we are not certain". A photo estimate, a moderate-confidence
  *    reading, a target we can only bracket. It is the one colour allowed to
  *    interrupt the calm, so it has to stay rare.
@@ -33,30 +33,30 @@
      between the two being small; a stronger blue page makes white cards shout
      and gets tiring across a day of use. */
   --bg: #ffffff;
-  --ground: #f1ecf3;
+  --ground: #f2ecf8;
   --surface: #ffffff;
   --surface-raised: #ffffff;
   /* Sections sit on a faint aubergine tint on a white page: no border, no
      shadow. Controls inside them stay on --surface, which is white. */
-  --panel: #f7f4f8;
-  --accent-surface: #5b3d66;
-  --line: #ece6ee;
-  --line-strong: #d9d0dd;
+  --panel: #f8f5fc;
+  --accent-surface: #3d1163;
+  --line: #ece4f4;
+  --line-strong: #d8c9e8;
 
   /* --- Text ---------------------------------------------------------- */
-  --fg: #1f1a24;
-  --fg-muted: #665d6d;
-  --fg-subtle: #8c8392;
+  --fg: #1b1224;
+  --fg-muted: #5f5470;
+  --fg-subtle: #73678a;
   --on-primary: #ffffff;
   --on-dark: #faf7fb;
 
   /* --- Primary ------------------------------------------------------- */
-  --primary: #5b3d66;
-  --primary-dark: #48304f;
-  --primary-light: #f1eaf3;
-  --primary-tint: #f8f4f9;
-  --primary-wash: rgb(91 61 102 / 0.08);
-  --primary-border: #dccde1;
+  --primary: #4f1d86;
+  --primary-dark: #3a1366;
+  --primary-light: #efe5fa;
+  --primary-tint: #f8f3fd;
+  --primary-wash: rgb(79 29 134 / 0.08);
+  --primary-border: #d9c6ef;
 
   /* --- Semantic ------------------------------------------------------ */
   /* Amber — estimated, uncertain, moderate confidence. */
@@ -128,126 +128,6 @@
   --series-4: #0891b2;
 }
 
-/*
- * Dark mode is supported but is not the primary experience. Light is the
- * designed theme; this exists so a phone set to dark at 11pm does not
- * flashbang someone logging dinner.
- */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    color-scheme: dark;
-
-    --bg: #141117;
-    --ground: #2a2430;
-    --surface: #221d27;
-    --surface-raised: #272130;
-    --panel: #1c1820;
-    --accent-surface: #3b2944;
-    --line: #2d2733;
-    --line-strong: #3e3646;
-
-    --fg: #ede7f0;
-    --fg-muted: #aaa0b0;
-    --fg-subtle: #82788a;
-
-    --primary: #cdb1d8;
-    --primary-dark: #e0cbe8;
-    --primary-light: #2e2335;
-    --primary-tint: #221a28;
-    --primary-wash: rgb(205 177 216 / 0.12);
-    --primary-border: #4a3a52;
-    --on-primary: #1f1424;
-
-    --signal: #fbbf24;
-    --signal-bright: #fcd34d;
-    --signal-wash: rgb(251 191 36 / 0.14);
-    --signal-border: #78350f;
-
-    --confirm: #34d399;
-    --confirm-wash: rgb(52 211 153 / 0.14);
-    --confirm-border: #065f46;
-
-    --alarm: #f87171;
-    --alarm-wash: rgb(248 113 113 / 0.12);
-    --alarm-border: #7f1d1d;
-    --cycle: #f08aa8;
-    --cycle-soft: #4a1f2e;
-    --cycle-band: rgb(240 138 168 / 0.16);
-    --cat-money: #fbbf24;
-    --cat-money-soft: #3a2a10;
-    --cat-fitness: #5eead4;
-    --cat-fitness-soft: #12302c;
-    --cat-reminders: #f2a6d4;
-    --cat-reminders-soft: #3d1d33;
-    --cat-checklist: #6ee7a0;
-    --cat-checklist-soft: #12301f;
-    --cat-cycle: #f08aa8;
-    --cat-cycle-soft: #4a1f2e;
-
-    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
-    --shadow-md: 0 2px 8px rgb(0 0 0 / 0.34);
-    --shadow-lg: 0 8px 28px rgb(0 0 0 / 0.45);
-
-    /* Stepped for the dark surface and validated separately against it:
-       worst adjacent CVD ΔE 14.3, normal-vision ΔE 22.6. */
-    --series-1: #3b82f6;
-    --series-2: #ec4899;
-    --series-3: #8b5cf6;
-    --series-4: #0aa5c4;
-  }
-}
-
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --bg: #141117;
-  --ground: #2a2430;
-  --surface: #221d27;
-  --surface-raised: #272130;
-  --panel: #1c1820;
-  --accent-surface: #3b2944;
-  --line: #2d2733;
-  --line-strong: #3e3646;
-  --fg: #ede7f0;
-  --fg-muted: #aaa0b0;
-  --fg-subtle: #82788a;
-  --primary: #cdb1d8;
-  --primary-dark: #e0cbe8;
-  --primary-light: #2e2335;
-  --primary-tint: #221a28;
-  --primary-wash: rgb(205 177 216 / 0.12);
-  --primary-border: #4a3a52;
-  --on-primary: #1f1424;
-  --signal: #fbbf24;
-  --signal-bright: #fcd34d;
-  --signal-wash: rgb(251 191 36 / 0.14);
-  --signal-border: #78350f;
-  --confirm: #34d399;
-  --confirm-wash: rgb(52 211 153 / 0.14);
-  --confirm-border: #065f46;
-  --alarm: #f87171;
-  --alarm-wash: rgb(248 113 113 / 0.12);
-  --alarm-border: #7f1d1d;
-  --cycle: #f08aa8;
-  --cycle-soft: #4a1f2e;
-  --cycle-band: rgb(240 138 168 / 0.16);
-  --cat-money: #fbbf24;
-  --cat-money-soft: #3a2a10;
-  --cat-fitness: #5eead4;
-  --cat-fitness-soft: #12302c;
-  --cat-reminders: #f2a6d4;
-  --cat-reminders-soft: #3d1d33;
-  --cat-checklist: #6ee7a0;
-  --cat-checklist-soft: #12301f;
-  --cat-cycle: #f08aa8;
-  --cat-cycle-soft: #4a1f2e;
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
-  --shadow-md: 0 2px 8px rgb(0 0 0 / 0.34);
-  --shadow-lg: 0 8px 28px rgb(0 0 0 / 0.45);
-  --series-1: #3b82f6;
-  --series-2: #ec4899;
-  --series-3: #8b5cf6;
-  --series-4: #0aa5c4;
-}
 
 * {
   border-color: var(--line);
@@ -286,25 +166,20 @@ body {
  * text and the button invert without any component knowing it is there.
  */
 .on-accent {
-  --fg: #fbf8fc;
-  --fg-muted: #e2d4e7;
-  --fg-subtle: #c7b3ce;
+  --fg: #fcf9ff;
+  --fg-muted: #e3d6f0;
+  --fg-subtle: #c6b2db;
   --ground: rgb(255 255 255 / 0.16);
   --line: rgb(255 255 255 / 0.18);
-  --primary: #f4e9f6;
+  --primary: #f1e6fb;
   --primary-dark: #ffffff;
   --primary-light: rgb(255 255 255 / 0.14);
-  --on-primary: #3f2848;
+  --on-primary: #3d1163;
   --surface: rgb(255 255 255 / 0.1);
   --signal: #fcd34d;
   color: var(--fg);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .on-accent {
-    --on-primary: #2a1b31;
-  }
-}
 
 /*
  * Every number in the app. Tabular figures stop columns twitching as digits

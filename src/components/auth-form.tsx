@@ -141,8 +141,7 @@ export function AuthForm({ configured }: { configured: boolean }) {
       </form>
 
       <p className="mt-4 text-[13px] leading-relaxed" style={{ color: 'var(--fg-subtle)' }}>
-        Your weight, measurements and food logs are private to your account. We do not share them,
-        and administrators cannot read them by default.
+        Your data is private to your account.
       </p>
     </Panel>
   );

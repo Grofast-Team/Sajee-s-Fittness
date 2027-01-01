@@ -15,19 +15,19 @@ the design stays quiet so that the one moment of uncertainty stands out.
 
 ## Palette
 
-A white page and one accent: aubergine, from the kitchen this app lives in.
+A white page and one accent: a deep royal purple. The app is light only — white and purple whatever the phone's setting (user's choice, 2027-01-01).
 It carries progress, navigation and the primary action. Amber carries doubt,
 and nothing else may use it.
 
 | Token | Value | Role |
 | --- | --- | --- |
-| `--primary` | `#5B3D66` | primary actions, progress, active navigation, links |
-| `--primary-dark` | `#48304F` | text on light aubergine, hover |
-| `--primary-light` | `#F1EAF3` | active nav background, empty progress track |
+| `--primary` | `#4F1D86` | primary actions, progress, active navigation, links |
+| `--primary-dark` | `#3A1366` | text on light purple, hover |
+| `--primary-light` | `#EFE5FA` | active nav background, empty progress track |
 | `--bg` | `#FFFFFF` | the page |
 | `--panel` | `#F7F4F8` | sections: a faint tint, no border, no shadow |
 | `--surface` | `#FFFFFF` | controls inside sections (inputs, outline buttons) |
-| `--accent-surface` | `#5B3D66` | the one bold surface per screen (Today's ring) |
+| `--accent-surface` | `#3D1163` | the one bold surface per screen (Today's ring) |
 | `--fg` / `--fg-muted` / `--fg-subtle` | `#1F1A24` / `#665D6D` / `#8C8392` | text |
 | `--signal` | `#B45309` | **estimated** — moderate confidence, a range, a photo guess |
 | `--confirm` | `#047857` | **measured** — weighed, completed, target met |
@@ -40,9 +40,9 @@ button on the bold surface invert without any component knowing.
 
 Chart series colours are unchanged and validated separately; see globals.css.
 
-Dark mode exists but is not the designed experience. Light is primary; the dark
-palette is there so a phone set to dark at 11pm does not flashbang someone
-logging dinner.
+There is no dark mode. It was removed on 2027-01-01 at the user's request so
+the app is white and purple everywhere; `color-scheme: light` and a white
+`themeColor` keep a phone set to dark from restyling it.
 
 ## Signature: the range-aware ring
 
