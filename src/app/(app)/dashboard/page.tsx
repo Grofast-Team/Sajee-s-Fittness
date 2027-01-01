@@ -11,6 +11,9 @@ import { getDayView } from '@/lib/data/day';
 import { getCycleData } from '@/lib/data/cycle';
 import { cycleSummary } from '@/lib/engines/cycle-summary';
 import { CategoryBadge } from '@/components/category-icon';
+import { Inbox } from '@/components/inbox';
+import { getInbox } from '@/lib/data/notifications';
+import { getReminderRules } from '@/lib/data/reminders';
 
 export const metadata = { title: 'Dashboard — My Buddy' };
 
@@ -49,10 +52,24 @@ export default async function DashboardPage() {
   if (enabledKeys.has('cycle')) {
     summaries.cycle = cycleSummary(await getCycleData());
   }
+  if (enabledKeys.has('reminders')) {
+    const active = (await getReminderRules()).filter((r) => r.active).length;
+    summaries.reminders =
+      active === 0 ? 'No reminders set' : `${active} daily reminder${active === 1 ? '' : 's'}`;
+  }
+
+  // Reminders and bill alerts land here as well as on Today: Today is a
+  // Fitness screen, and someone with Fitness off would otherwise never see
+  // a reminder at all.
+  const inbox = await getInbox();
 
   return (
     <>
       <PageHeader title="Dashboard" />
+
+      <div className="mb-5">
+        <Inbox items={inbox} />
+      </div>
 
       {categories.length === 0 ? (
         <Panel feature>

@@ -9,6 +9,12 @@ import { type VercelConfig } from '@vercel/config/v1';
  */
 export const config: VercelConfig = {
   framework: 'nextjs',
+  /*
+   * Run functions in Seoul, next to the Supabase database (ap-northeast-2).
+   * In the default US region every server action crossed the Pacific
+   * several times; adding a reminder took about ten seconds.
+   */
+  regions: ['icn1'],
   crons: [
     {
       /*
