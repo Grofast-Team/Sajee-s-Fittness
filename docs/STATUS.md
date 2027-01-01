@@ -6,6 +6,8 @@ described as working that has not been run.
 
 As of 2027-01-01 the production site (sajees-fittness.vercel.app) is connected to the live Supabase project, not sample mode. `scripts/e2e/live-smoke.mjs` passes 5/5 against it: sign in, the name step, Today, and a glass of water reaching `water_logs`. Connecting it found the name step crashing for every new user (a non-function export from a `use server` file), now fixed and guarded by `tests/use-server-exports.test.ts`.
 
+Daily checklist (2027-01-01): the Checklist category had no page (Profile linked to a 404). Now built: `/checklist` with items that repeat daily, ticks per local date, progress and streak, and an optional reminder time per item. The Dashboard shows items past their time and still unticked (no cron involved). Migration `20270101120000_checklist.sql` applied to the live project; `scripts/e2e/checklist.mjs` passes 9/9 locally against it, including RLS (another user cannot see or tick the items). Phone push notifications are still not built. Android app (Capacitor remote-URL shell) builds and installs on a OnePlus 13R; Health Connect step sync not yet verified on the device.
+
 Verified by `npm test` (515 passing), `npm run build` (clean), `eslint` and
 `tsc` (clean), and against a live Supabase project, not only in sample mode.
 

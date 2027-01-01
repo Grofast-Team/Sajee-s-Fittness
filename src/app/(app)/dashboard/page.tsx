@@ -14,6 +14,9 @@ import { CategoryBadge } from '@/components/category-icon';
 import { Inbox } from '@/components/inbox';
 import { getInbox } from '@/lib/data/notifications';
 import { getReminderRules } from '@/lib/data/reminders';
+import { getChecklist } from '@/lib/data/checklist';
+import { dueUnticked, progress, tickedOn, type ChecklistItem } from '@/lib/engines/checklist';
+import { ChecklistDue } from '@/components/checklist-panel';
 
 export const metadata = { title: 'Dashboard — My Buddy' };
 
@@ -58,6 +61,15 @@ export default async function DashboardPage() {
       active === 0 ? 'No reminders set' : `${active} daily reminder${active === 1 ? '' : 's'}`;
   }
 
+  let checklistDue: ChecklistItem[] = [];
+  if (enabledKeys.has('checklist')) {
+    const view = await getChecklist();
+    const ticked = tickedOn(view.ticks, view.today);
+    const { done, total } = progress(view.items, ticked);
+    summaries.checklist = total === 0 ? 'Add your daily items' : `${done} of ${total} done today`;
+    checklistDue = dueUnticked(view.items, ticked, view.clock);
+  }
+
   // Reminders and bill alerts land here as well as on Today: Today is a
   // Fitness screen, and someone with Fitness off would otherwise never see
   // a reminder at all.
@@ -66,6 +78,12 @@ export default async function DashboardPage() {
   return (
     <>
       <PageHeader title="Dashboard" />
+
+      {checklistDue.length > 0 ? (
+        <div className="mb-5">
+          <ChecklistDue items={checklistDue} />
+        </div>
+      ) : null}
 
       <div className="mb-5">
         <Inbox items={inbox} />
