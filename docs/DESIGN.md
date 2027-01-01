@@ -70,9 +70,9 @@ Two families with clearly different jobs.
 
 | Role | Treatment | Why |
 | --- | --- | --- |
-| Display | Fraunces, weight 450, soft axis 60 | Page titles, section headings and the one hero number: the calm, considered voice of a coach |
-| Body | Figtree, 15–16px | Legible on a cheap Android screen, and not the default Inter |
-| Data | Figtree with `tabular-nums`; hero numbers in Fraunces | Tabular figures stop columns twitching as digits change |
+| Display | Poppins, weight 600 | Page titles, section headings and the one hero number (user's choice of font, 2027-01-01) |
+| Body | Poppins, 15–16px | One family across the app, by the user's choice |
+| Data | Poppins with `tabular-nums`; hero numbers at weight 600 | Tabular figures stop columns twitching as digits change |
 
 Both are variable fonts, self-hosted by next/font and subset to Latin, so the
 cost is two files. Section labels are **sentence case**, not tracked-out

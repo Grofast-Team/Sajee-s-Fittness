@@ -1,21 +1,25 @@
 import type { Metadata, Viewport } from 'next';
-import { Figtree, Fraunces } from 'next/font/google';
+import { Poppins } from 'next/font/google';
 import './globals.css';
 
 /**
- * Two families, two jobs. See docs/DESIGN.md.
- *
- * Fraunces, a soft serif, sets titles, section headings and the one hero
- * number on a screen. Figtree sets everything else, with tabular figures for
- * data. Both are variable fonts, so each is a single file, self-hosted by
- * next/font and subset to Latin.
+ * One family: Poppins, for everything (user's choice, 2027-01-01). Headings
+ * use a heavier weight than body text. Poppins is not a variable font, so the
+ * weights the app uses are loaded explicitly; next/font self-hosts them,
+ * subset to Latin. Both CSS variables point at it so existing styles keep
+ * working.
  */
-const body = Figtree({ subsets: ['latin'], variable: '--font-body', display: 'swap' });
-const display = Fraunces({
+const body = Poppins({
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-body',
+  display: 'swap',
+});
+const display = Poppins({
+  subsets: ['latin'],
+  weight: ['600', '700'],
   variable: '--font-display',
   display: 'swap',
-  axes: ['SOFT', 'WONK', 'opsz'],
 });
 
 export const metadata: Metadata = {

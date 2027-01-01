@@ -148,17 +148,13 @@ body {
 }
 
 /*
- * Display type. Fraunces, a soft-cornered serif, for page titles, section
- * headings and the one big number on a screen. Everything else is Figtree.
- * Two families with clearly different jobs: the serif gives the calm,
- * considered voice a personal coach should have; the sans keeps every label
- * and form legible on a cheap phone.
+ * Display type: page titles, section headings and the one big number on a
+ * screen. Poppins like everything else, at a heavier weight.
  */
 .display {
-  font-family: var(--font-display), Georgia, serif;
-  font-weight: 450;
-  font-variation-settings: "SOFT" 60, "WONK" 0;
-  letter-spacing: -0.012em;
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1.12;
 }
 
