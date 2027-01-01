@@ -67,9 +67,11 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     /*
-     * Everything except static assets and image files - matching those would
-     * add an auth round-trip to every icon request.
+     * Everything except static assets, image files and the web app
+     * manifest - matching those would add an auth round-trip to every icon
+     * request, and a manifest redirected to /login makes the app
+     * uninstallable.
      */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 };

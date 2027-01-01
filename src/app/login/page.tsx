@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { AuthForm } from '@/components/auth-form';
+import { InstallPrompt } from '@/components/install-prompt';
 import { supabaseConfigured } from '@/lib/config';
 
 export const metadata = { title: 'Sign in — My Buddy' };
@@ -52,6 +53,7 @@ export default function LoginPage() {
           Wellness guidance, not medical advice.
         </p>
       </div>
+      <InstallPrompt />
     </main>
   );
 }

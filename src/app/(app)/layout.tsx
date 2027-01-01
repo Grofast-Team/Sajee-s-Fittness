@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { BottomNav, MobileHeader, Sidebar } from '@/components/app-nav';
+import { InstallPrompt } from '@/components/install-prompt';
 import { needsOnboarding } from '@/lib/data/onboarding-state';
 import { createClient } from '@/lib/supabase/server';
 import { supabaseConfigured } from '@/lib/config';
@@ -56,6 +57,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </div>
 
       <BottomNav categories={categories} />
+      <InstallPrompt aboveNav />
     </div>
   );
 }
