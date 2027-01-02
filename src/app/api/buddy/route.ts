@@ -8,11 +8,11 @@ import {
   type UIMessage,
 } from 'ai';
 import { z } from 'zod';
-import { aiConfigured, supabaseConfigured } from '@/lib/config';
+import { supabaseConfigured } from '@/lib/config';
 import { createClient } from '@/lib/supabase/server';
 import { buildBuddySystem } from '@/lib/buddy/context';
 import { buddyTools } from '@/lib/buddy/tools';
-import { buddyModel } from '@/lib/buddy/model';
+import { buddyModel, buddyReady } from '@/lib/buddy/model';
 import { KICKOFF, KICKOFF_PROMPT } from '@/lib/buddy/kickoff';
 import { loadBuddyContext, ownerToday, supabaseBuddyStore } from '@/lib/buddy/store';
 
@@ -38,7 +38,7 @@ const textOf = (m: { parts: Record<string, unknown>[] }) =>
 
 export async function POST(req: Request) {
   // No key, no call: the rest of the app works, Buddy says why it can't.
-  if (!aiConfigured || !supabaseConfigured) {
+  if (!buddyReady() || !supabaseConfigured) {
     return NextResponse.json({ error: 'ai_unavailable' }, { status: 503 });
   }
 

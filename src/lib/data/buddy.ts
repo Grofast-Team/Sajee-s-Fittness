@@ -1,6 +1,7 @@
 import type { UIMessage } from 'ai';
 import { createClient } from '@/lib/supabase/server';
-import { aiConfigured, supabaseConfigured } from '@/lib/config';
+import { supabaseConfigured } from '@/lib/config';
+import { buddyReady } from '@/lib/buddy/model';
 import type { InterviewStatus } from '@/lib/engines/buddy';
 
 export interface BuddyPageView {
@@ -43,7 +44,7 @@ export async function getBuddyPage(): Promise<BuddyPageView> {
       .map((r) => ({ id: r.id as string, role: r.role as 'user' | 'assistant', parts: r.parts as UIMessage['parts'] })),
     readAloud: state?.read_aloud === true,
     interviewStatus: (state?.interview_status as InterviewStatus) ?? 'not_started',
-    aiReady: aiConfigured,
+    aiReady: buddyReady(),
   };
 }
 
