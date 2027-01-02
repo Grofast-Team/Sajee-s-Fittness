@@ -82,11 +82,11 @@ export function visibleCategories(enabled: ReadonlySet<string>): CategoryDefinit
 
 /**
  * How many top-level categories the mobile bottom bar shows directly
- * before the rest move into "More". Dashboard occupies one of the five
- * slots and More occupies another, leaving three for categories - the bar
+ * before the rest move into "More". Home, Buddy and More take three of the
+ * five slots, leaving two for categories - the bar
  * never grows past five items regardless of how many categories exist.
  */
-const BOTTOM_NAV_PRIMARY_COUNT = 3;
+const BOTTOM_NAV_PRIMARY_COUNT = 2;
 
 export function splitForBottomNav(
   categories: CategoryDefinition[],

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard,
+  MessageCircleHeart,
   MoreHorizontal,
   Settings,
   User,
@@ -85,6 +86,23 @@ export function Sidebar({ categories }: { categories: CategoryDefinition[] }) {
             >
               <LayoutDashboard size={19} strokeWidth={isActive('/dashboard') ? 2.3 : 1.9} aria-hidden />
               Dashboard
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/buddy"
+              aria-current={isActive('/buddy') ? 'page' : undefined}
+              className={clsx(
+                'flex min-h-11 items-center gap-3 rounded-full px-3 text-[15px] transition-colors duration-200',
+                isActive('/buddy') ? 'font-semibold' : 'font-medium hover:bg-[var(--ground)]',
+              )}
+              style={{
+                background: isActive('/buddy') ? 'var(--primary-light)' : undefined,
+                color: isActive('/buddy') ? 'var(--primary-dark)' : 'var(--fg-muted)',
+              }}
+            >
+              <MessageCircleHeart size={19} strokeWidth={isActive('/buddy') ? 2.3 : 1.9} aria-hidden />
+              Buddy
             </Link>
           </li>
           {categories.map(({ key, route, label, icon }) => {
@@ -171,6 +189,7 @@ export function BottomNav({ categories }: { categories: CategoryDefinition[] }) 
 
   const items = [
     { route: '/dashboard', label: 'Home', Icon: LayoutDashboard },
+    { route: '/buddy', label: 'Buddy', Icon: MessageCircleHeart },
     ...primary.map((c) => ({ route: c.route, label: c.label, Icon: resolveIcon(c.icon) })),
     { route: '/more', label: 'More', Icon: MoreHorizontal },
   ];

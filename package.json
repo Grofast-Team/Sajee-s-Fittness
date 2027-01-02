@@ -16,6 +16,7 @@
   "dependencies": {
     "@ai-sdk/react": "^3.0.274",
     "@capacitor-community/speech-recognition": "8.0.0",
+    "@capacitor-community/text-to-speech": "8.0.2",
     "@capacitor/android": "^8.5.1",
     "@capacitor/core": "^8.5.1",
     "@capgo/capacitor-health": "^8.10.5",

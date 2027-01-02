@@ -48,7 +48,7 @@ const logInputSchema = z
   });
 
 export type LogResult =
-  | { ok: true; kcal: number; proteinG: number }
+  | { ok: true; kcal: number; proteinG: number; /** The saved row, for Undo. Set by logFood only. */ logId?: string }
   | { ok: false; error: string };
 
 type Serving = { unitLabel: string; count: number };
@@ -259,7 +259,7 @@ export async function logFood(input: unknown): Promise<LogResult> {
   if (!computed.ok) return { ok: false, error: computed.error };
   const e = computed.entry;
 
-  const { error: insertError } = await supabase.from('food_logs').insert({
+  const { data: insertedRow, error: insertError } = await supabase.from('food_logs').insert({
     user_id: auth.user.id,
     food_id: e.foodId,
     analysis_id: entry.analysisId ?? null,
@@ -282,9 +282,9 @@ export async function logFood(input: unknown): Promise<LogResult> {
     confidence: e.confidence,
     portion_basis: e.portionBasis,
     cost: e.cost,
-  });
+  }).select('id').single();
 
-  if (insertError) {
+  if (insertError || !insertedRow) {
     console.error('food log insert failed', insertError);
     return {
       ok: false,
@@ -297,7 +297,7 @@ export async function logFood(input: unknown): Promise<LogResult> {
   revalidatePath('/today');
   revalidatePath('/food');
 
-  return { ok: true, kcal: e.kcal, proteinG: e.proteinG };
+  return { ok: true, kcal: e.kcal, proteinG: e.proteinG, logId: insertedRow.id as string };
 }
 
 const updateInputSchema = z

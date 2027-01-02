@@ -4,11 +4,11 @@ import { describe, expect, it } from 'vitest';
 import { CATEGORIES, splitForBottomNav } from '@/lib/engines/categories';
 
 describe('splitForBottomNav', () => {
-  it('keeps three categories in the bar and moves the rest to More', () => {
+  it('keeps two categories in the bar, beside Home and Buddy, and moves the rest to More', () => {
     const top = CATEGORIES.filter((c) => !c.parentKey);
     const { primary, overflow } = splitForBottomNav(top);
-    expect(primary.map((c) => c.key)).toEqual(top.slice(0, 3).map((c) => c.key));
-    expect(overflow.map((c) => c.key)).toEqual(top.slice(3).map((c) => c.key));
+    expect(primary.map((c) => c.key)).toEqual(top.slice(0, 2).map((c) => c.key));
+    expect(overflow.map((c) => c.key)).toEqual(top.slice(2).map((c) => c.key));
   });
 
   // The More page is a server component. A function exported from a
