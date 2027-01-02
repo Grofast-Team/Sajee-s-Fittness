@@ -2,9 +2,9 @@
 
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Check, Loader2 } from 'lucide-react';
+import { ArrowLeft, Check, Loader2, PenLine } from 'lucide-react';
 import { Alert, Button, Panel, Why } from '@/components/ui';
-import { STEPS, visibleFields, type Field } from '@/lib/onboarding-steps';
+import { STEPS, allowsOwnWords, visibleFields, type Field } from '@/lib/onboarding-steps';
 import { saveOnboarding } from '@/lib/actions/onboarding';
 import { DayMapBuilder } from '@/components/day-map-builder';
 import type { DayEntry } from '@/lib/engines/day-map';
@@ -40,6 +40,7 @@ export function Onboarding() {
 
   const step = STEPS[index];
   const fields = visibleFields(step, answers);
+  const ownWords = (answers.ownWords as Record<string, string> | undefined) ?? {};
 
   function set(id: string, value: unknown) {
     setAnswers((prev) => {
@@ -126,6 +127,13 @@ export function Onboarding() {
               field={field}
               value={answers[field.id]}
               onChange={(v) => set(field.id, v)}
+              ownWords={ownWords[field.id]}
+              onOwnWords={(text) => {
+                const next = { ...ownWords };
+                if (text === undefined) delete next[field.id];
+                else next[field.id] = text;
+                set('ownWords', next);
+              }}
             />
           ))}
         </div>
@@ -159,6 +167,7 @@ export function Onboarding() {
           </Button>
         )}
       </div>
+
     </div>
   );
 }
@@ -197,11 +206,19 @@ function FieldInput({
   field,
   value,
   onChange,
+  ownWords,
+  onOwnWords,
 }: {
   field: Field;
   value: unknown;
   onChange: (v: unknown) => void;
+  /** The person's own answer when none of the options fit; undefined when closed. */
+  ownWords?: string;
+  onOwnWords: (text: string | undefined) => void;
 }) {
+  const canSayOwn = allowsOwnWords(field);
+  const ownOpen = ownWords !== undefined;
+
   return (
     <div>
       {/* Visible labels, always. Placeholder-only labels vanish the moment
@@ -227,11 +244,30 @@ function FieldInput({
         ) : field.type === 'choice' ? (
           <div className="flex flex-wrap gap-2">
             {field.options?.map((o) => (
-              <Chip key={o.value} selected={value === o.value} onClick={() => onChange(o.value)}>
+              <Chip
+                key={o.value}
+                selected={!ownOpen && value === o.value}
+                onClick={() => {
+                  onChange(o.value);
+                  if (ownOpen) onOwnWords(undefined);
+                }}
+              >
                 {o.label}
                 {o.hint ? <span className="text-[13px] opacity-75">({o.hint})</span> : null}
               </Chip>
             ))}
+            {canSayOwn ? (
+              <Chip
+                selected={ownOpen}
+                onClick={() => {
+                  if (ownOpen) return onOwnWords(undefined);
+                  onChange(undefined);
+                  onOwnWords('');
+                }}
+              >
+                <PenLine size={14} aria-hidden /> Something else
+              </Chip>
+            ) : null}
           </div>
         ) : field.type === 'multi' ? (
           <div className="flex flex-wrap gap-2">
@@ -251,6 +287,11 @@ function FieldInput({
                 </Chip>
               );
             })}
+            {canSayOwn ? (
+              <Chip selected={ownOpen} onClick={() => onOwnWords(ownOpen ? undefined : '')}>
+                <PenLine size={14} aria-hidden /> Something else
+              </Chip>
+            ) : null}
           </div>
         ) : field.type === 'scale' ? (
           <div className="flex gap-2">
@@ -296,6 +337,25 @@ function FieldInput({
           </div>
         )}
       </div>
+
+      {canSayOwn && ownOpen ? (
+        <textarea
+          aria-label={`${field.label} — in your own words`}
+          autoFocus
+          rows={2}
+          maxLength={300}
+          value={ownWords}
+          onChange={(e) => onOwnWords(e.target.value)}
+          placeholder="Tell me in your own words"
+          className="mt-2.5 w-full border px-3 py-2.5 text-[15px] outline-none"
+          style={{
+            background: 'var(--surface)',
+            color: 'var(--fg)',
+            borderColor: 'var(--primary)',
+            borderRadius: 'var(--radius-control)',
+          }}
+        />
+      ) : null}
     </div>
   );
 }

@@ -104,6 +104,12 @@ export const answersSchema = z.object({
   whatWentWrong: z.array(z.string()).default([]),
   stress: z.coerce.number().int().min(1).max(5).optional(),
   emotionalEating: z.string().optional(),
+
+  /** "Something else" answers, keyed by question id, in the person's own words. */
+  ownWords: z
+    .record(z.string().max(60), z.string().max(300))
+    .default({})
+    .refine((r) => Object.keys(r).length <= 60, 'Too many answers.'),
 });
 
 export type OnboardingAnswers = z.infer<typeof answersSchema>;

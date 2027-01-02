@@ -54,6 +54,19 @@ const yesNo = [
   { value: 'no', label: 'No' },
 ];
 
+/**
+ * Whether a question offers "Something else" with a free-text box (user's
+ * request, 2027-01-02: the fixed options did not fit them). Only for optional
+ * option questions: required ones feed the calculations directly, and a plain
+ * yes/no leaves nothing else to say.
+ */
+export function allowsOwnWords(field: Field): boolean {
+  if (field.type !== 'choice' && field.type !== 'multi') return false;
+  if (field.required) return false;
+  const values = (field.options ?? []).map((o) => o.value).sort().join(',');
+  return values !== 'no,yes';
+}
+
 export const STEPS: Step[] = [
   {
     id: 'about',

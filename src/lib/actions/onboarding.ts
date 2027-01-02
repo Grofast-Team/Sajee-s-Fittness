@@ -10,6 +10,7 @@ import { restrictionsFrom, screen } from '@/lib/engines/safety';
 import { assessFitnessLevel, type FitnessLevel } from '@/lib/engines/progression';
 import { derivePalFromDay } from '@/lib/engines/day-map';
 import { answersSchema } from '@/lib/onboarding-schema';
+import { STEPS } from '@/lib/onboarding-steps';
 import type { BodyInput, Pace, Sex } from '@/lib/engines/types';
 
 /**
@@ -46,6 +47,21 @@ function toList(value: string | undefined): string[] {
 }
 
 const isYes = (v: string | undefined) => v === 'yes';
+
+/**
+ * "Something else" answers, stored with the question text beside them so
+ * whatever reads them later (the coach, the friend chat) knows what each one
+ * answers. Empty boxes are dropped.
+ */
+function ownWordsWithLabels(ownWords: Record<string, string>): Record<string, { question: string; answer: string }> {
+  const out: Record<string, { question: string; answer: string }> = {};
+  for (const [id, text] of Object.entries(ownWords)) {
+    const answer = text.trim();
+    const field = STEPS.flatMap((s) => s.fields).find((f) => f.id === id);
+    if (answer && field) out[id] = { question: field.label, answer };
+  }
+  return out;
+}
 
 export async function saveOnboarding(rawAnswers: unknown): Promise<SaveResult> {
   if (!supabaseConfigured) {
@@ -161,6 +177,7 @@ export async function saveOnboarding(rawAnswers: unknown): Promise<SaveResult> {
           experience: experienceFor(assessment.level),
           fitness_level: assessment.level,
           onboarding_step: 8,
+          own_words: ownWordsWithLabels(a.ownWords),
         },
         { onConflict: 'user_id' },
       ),
