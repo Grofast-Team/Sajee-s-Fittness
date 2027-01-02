@@ -32,13 +32,13 @@ export function supabaseBuddyStore(supabase: Client, userId: string): BuddyStore
       return row ? { id: row.id as string, name: row.name as string } : null;
     },
 
-    async servingLabels(foodId) {
+    async servings(foodId) {
       const { data } = await supabase
         .from('food_servings')
-        .select('unit_label')
+        .select('unit_label, is_default')
         .eq('food_id', foodId)
         .order('unit_label');
-      return (data ?? []).map((r) => r.unit_label as string);
+      return (data ?? []).map((r) => ({ unitLabel: r.unit_label as string, isDefault: r.is_default === true }));
     },
 
     async fitnessOn() {

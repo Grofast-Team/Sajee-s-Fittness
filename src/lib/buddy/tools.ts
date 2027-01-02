@@ -46,8 +46,8 @@ export interface BuddyStore {
     spentOn: string;
   }): Promise<{ ok: true; id: string } | { ok: false; error: string }>;
   findFood(query: string): Promise<{ id: string; name: string } | null>;
-  /** Household measures the database has for a food, e.g. ['piece']. */
-  servingLabels(foodId: string): Promise<string[]>;
+  /** Household measures the database has for a food, e.g. piece (default), large. */
+  servings(foodId: string): Promise<{ unitLabel: string; isDefault: boolean }[]>;
   fitnessOn(): Promise<boolean>;
   logFood(
     input: FoodLogInput,
@@ -65,6 +65,27 @@ export type SpendResult =
 export type MealResult =
   | { kind: 'meal'; ok: true; logId: string; description: string; kcal: number }
   | { kind: 'meal'; ok: false; needsClarification?: string; error?: string };
+
+/**
+ * The measure to log: the one they said if the food has it (plural or case
+ * ignored), else the food's default, else its only measure. Null means ask —
+ * a wrong portion saved quietly is worse than one question.
+ */
+export function pickServing(
+  servings: { unitLabel: string; isDefault: boolean }[],
+  said: string | undefined,
+): string | null {
+  if (said) {
+    const w = said.toLowerCase().trim();
+    // "plates" → plate, "glasses" → glass, "katori" as is.
+    const forms = new Set([w, w.replace(/s$/, ''), w.replace(/es$/, '')]);
+    const hit = servings.find((x) => forms.has(x.unitLabel.toLowerCase()));
+    return hit ? hit.unitLabel : null;
+  }
+  const def = servings.find((x) => x.isDefault);
+  if (def) return def.unitLabel;
+  return servings.length === 1 ? servings[0].unitLabel : null;
+}
 
 const day = z.enum(['today', 'yesterday']).optional().describe('yesterday for "nethu"; otherwise leave out');
 
@@ -109,11 +130,12 @@ export function buddyTools(deps: {
       inputSchema: z.object({
         food: z.string().trim().min(1).max(80).describe('Food name in English or as they said it, e.g. "dosa"'),
         count: z.number().positive().max(50).optional(),
+        unit: z.string().trim().min(1).max(40).optional().describe('The measure they said: plate, cup, katori, piece…'),
         grams: z.number().positive().max(5000).optional(),
         meal: z.enum(MEALS).optional(),
         day,
       }),
-      execute: async ({ food, count, grams, meal, day }): Promise<MealResult> => {
+      execute: async ({ food, count, unit, grams, meal, day }): Promise<MealResult> => {
         if (!(await store.fitnessOn())) return { kind: 'meal', ok: false, error: 'fitness_off' };
 
         const found = await store.findFood(food);
@@ -133,17 +155,18 @@ export function buddyTools(deps: {
           input = { ...base, grams };
           description = `${grams} g ${found.name}`;
         } else {
-          const labels = await store.servingLabels(found.id);
-          if (count === undefined || labels.length === 0) {
-            const ways = labels.length ? labels.join(' / ') : 'grams';
+          const servings = await store.servings(found.id);
+          const serving = pickServing(servings, unit);
+          if (count === undefined || !serving) {
+            const ways = servings.length ? servings.map((x) => x.unitLabel).join(' / ') : 'grams';
             return {
               kind: 'meal',
               ok: false,
               needsClarification: `Ask how much ${found.name} they had (in ${ways}).`,
             };
           }
-          input = { ...base, serving: { unitLabel: labels[0], count } };
-          description = `${count} × ${found.name}`;
+          input = { ...base, serving: { unitLabel: serving, count } };
+          description = `${count} ${serving} ${found.name}`;
         }
 
         const logged = await store.logFood(input);

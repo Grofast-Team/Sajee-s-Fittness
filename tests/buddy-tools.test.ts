@@ -16,8 +16,19 @@ function fakeStore(over: Partial<BuddyStore> = {}) {
       calls.spends.push(s);
       return { ok: true, id: 'spend-1' };
     },
-    findFood: async (q) => (q === 'dosa' ? { id: 'food-dosa', name: 'Plain dosa' } : null),
-    servingLabels: async () => ['piece', 'large'],
+    findFood: async (q) =>
+      q === 'dosa' ? { id: 'food-dosa', name: 'Plain dosa' } : q === 'rice' ? { id: 'food-rice', name: 'Rice' } : null,
+    servings: async (id) =>
+      id === 'food-rice'
+        ? [
+            { unitLabel: 'cup', isDefault: false },
+            { unitLabel: 'katori', isDefault: true },
+            { unitLabel: 'plate', isDefault: false },
+          ]
+        : [
+            { unitLabel: 'large', isDefault: false },
+            { unitLabel: 'piece', isDefault: true },
+          ],
     fitnessOn: async () => true,
     logFood: async (input) => {
       calls.meals.push(input);
@@ -65,13 +76,27 @@ describe('save_spend', () => {
 });
 
 describe('save_meal', () => {
-  it('logs 2 dosa using the food database serving', async () => {
+  it('logs 2 dosa using the default serving', async () => {
     const { store, calls } = fakeStore();
     const out = await make(store).save_meal.execute!({ food: 'dosa', count: 2, meal: 'lunch' }, opts);
     expect(calls.meals).toEqual([
       { foodId: 'food-dosa', meal: 'lunch', logDate: '2027-01-02', serving: { unitLabel: 'piece', count: 2 } },
     ]);
-    expect(out).toEqual({ kind: 'meal', ok: true, logId: 'log-1', description: '2 × Plain dosa', kcal: 260 });
+    expect(out).toEqual({ kind: 'meal', ok: true, logId: 'log-1', description: '2 piece Plain dosa', kcal: 260 });
+  });
+
+  it('uses the measure they said, e.g. 1 plate rice', async () => {
+    const { store, calls } = fakeStore();
+    const out = await make(store).save_meal.execute!({ food: 'rice', count: 1, unit: 'plates' }, opts);
+    expect(calls.meals).toMatchObject([{ serving: { unitLabel: 'plate', count: 1 } }]);
+    expect(out).toMatchObject({ description: '1 plate Rice' });
+  });
+
+  it('asks instead of guessing when the measure they said is not one the food has', async () => {
+    const { store, calls } = fakeStore();
+    const out = await make(store).save_meal.execute!({ food: 'rice', count: 1, unit: 'ladle' }, opts);
+    expect(calls.meals).toEqual([]);
+    expect((out as { needsClarification: string }).needsClarification).toMatch(/katori/);
   });
 
   it('logs by weight when grams are given', async () => {

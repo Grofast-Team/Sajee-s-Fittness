@@ -46,7 +46,7 @@ vi.mock('@/lib/buddy/store', () => {
       return { ok: true, id: 'spend-1' };
     },
     findFood: async () => ({ id: 'food-dosa', name: 'Plain dosa' }),
-    servingLabels: async () => ['piece'],
+    servings: async () => [{ unitLabel: 'piece', isDefault: true }],
     fitnessOn: async () => true,
     logFood: async (i) => {
       saved.meals.push(i);
