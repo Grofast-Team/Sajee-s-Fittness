@@ -34,14 +34,22 @@ export async function undoBuddySave(
   const me = await owner();
   if (!me) return { ok: false, error: 'You need to be signed in.' };
 
-  const { data: msg } = await me.supabase
-    .from('buddy_messages')
-    .select('id, parts')
-    .eq('id', parsed.data.messageId)
-    .eq('user_id', me.userId)
-    // Only Buddy's replies carry real tool results.
-    .eq('role', 'assistant')
-    .maybeSingle();
+  const read = () =>
+    me.supabase
+      .from('buddy_messages')
+      .select('id, parts')
+      .eq('id', parsed.data.messageId)
+      .eq('user_id', me.userId)
+      // Only Buddy's replies carry real tool results.
+      .eq('role', 'assistant')
+      .maybeSingle();
+  let { data: msg } = await read();
+  if (!msg) {
+    // The reply is saved just after it finishes streaming; an Undo tapped the
+    // instant the card appears can arrive first. Wait a moment, look once more.
+    await new Promise((r) => setTimeout(r, 1000));
+    ({ data: msg } = await read());
+  }
   const parts = (msg?.parts as Part[] | undefined) ?? [];
   const index = parts.findIndex(
     (p) =>

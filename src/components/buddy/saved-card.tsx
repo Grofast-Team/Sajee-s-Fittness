@@ -36,34 +36,36 @@ export function SavedCard({
   }
 
   return (
-    <div
-      className="mt-2 flex items-center gap-2 rounded-xl px-3 py-2 text-sm"
-      style={{ background: 'var(--primary-light)', opacity: undone ? 0.6 : 1 }}
-    >
-      {output.kind === 'spend' ? <PenLine size={15} aria-hidden /> : <Utensils size={15} aria-hidden />}
-      <span className={`min-w-0 truncate font-medium ${undone ? 'line-through' : ''}`}>{label}</span>
-      <span className="data ml-auto shrink-0 font-semibold">{figure}</span>
-      {undone ? (
-        <span className="shrink-0 text-[13px]" style={{ color: 'var(--fg-muted)' }}>
-          Removed
-        </span>
-      ) : (
-        <button
-          type="button"
-          onClick={undo}
-          disabled={pending}
-          aria-label={`Undo ${label}`}
-          className="min-h-9 shrink-0 rounded-full border px-3 text-[13px] font-semibold"
-          style={{ background: '#fff', borderColor: 'var(--primary-border)', color: 'var(--primary)' }}
-        >
-          {pending ? <Loader2 size={14} className="animate-spin" aria-hidden /> : 'Undo'}
-        </button>
-      )}
+    <>
+      <div
+        className="mt-2 flex items-center gap-2 rounded-xl px-3 py-2 text-sm"
+        style={{ background: 'var(--primary-light)', opacity: undone ? 0.6 : 1 }}
+      >
+        {output.kind === 'spend' ? <PenLine size={15} aria-hidden /> : <Utensils size={15} aria-hidden />}
+        <span className={`min-w-0 truncate font-medium ${undone ? 'line-through' : ''}`}>{label}</span>
+        <span className="data ml-auto shrink-0 font-semibold">{figure}</span>
+        {undone ? (
+          <span className="shrink-0 text-[13px]" style={{ color: 'var(--fg-muted)' }}>
+            Removed
+          </span>
+        ) : (
+          <button
+            type="button"
+            onClick={undo}
+            disabled={pending}
+            aria-label={`Undo ${label}`}
+            className="min-h-9 shrink-0 rounded-full border px-3 text-[13px] font-semibold"
+            style={{ background: '#fff', borderColor: 'var(--primary-border)', color: 'var(--primary)' }}
+          >
+            {pending ? <Loader2 size={14} className="animate-spin" aria-hidden /> : 'Undo'}
+          </button>
+        )}
+      </div>
       {error ? (
-        <span role="alert" className="sr-only">
+        <p role="alert" className="mt-1 text-[13px]" style={{ color: 'var(--danger, #b42318)' }}>
           {error}
-        </span>
+        </p>
       ) : null}
-    </div>
+    </>
   );
 }

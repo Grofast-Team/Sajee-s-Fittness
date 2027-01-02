@@ -12,6 +12,8 @@ type Part = { type: string; toolCallId?: string; output?: Record<string, unknown
 const db = vi.hoisted(() => ({
   message: null as null | { id: string; parts: Part[] },
   filters: [] as [string, unknown][],
+  /** How many reads return nothing first, like a reply not saved yet. */
+  missesLeft: 0,
   deletedTables: [] as string[],
 }));
 
@@ -24,7 +26,13 @@ const client = {
         db.filters.push([col, v]);
         return q;
       },
-      maybeSingle: async () => ({ data: db.message }),
+      maybeSingle: async () => {
+        if (db.missesLeft > 0) {
+          db.missesLeft -= 1;
+          return { data: null };
+        }
+        return { data: db.message };
+      },
       update: (row: { parts: Part[] }) => {
         if (db.message) db.message = { ...db.message, parts: row.parts };
         return q;
@@ -48,6 +56,7 @@ beforeEach(() => {
   deleteFoodLog.mockClear();
   db.deletedTables.length = 0;
   db.filters.length = 0;
+  db.missesLeft = 0;
   db.message = {
     id: 'bmsg-1',
     parts: [
@@ -92,6 +101,14 @@ describe('undoBuddySave', () => {
     await undoBuddySave({ messageId: 'bmsg-1', toolCallId: 'c-spend' });
     const again = await undoBuddySave({ messageId: 'bmsg-1', toolCallId: 'c-spend' });
     expect(again).toEqual({ ok: true, message: 'Already removed' });
+    expect(deleteSpend).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits a moment when the reply is still being saved, then undoes', async () => {
+    db.missesLeft = 1;
+    const { undoBuddySave } = await import('@/lib/actions/buddy');
+    const r = await undoBuddySave({ messageId: 'bmsg-1', toolCallId: 'c-spend' });
+    expect(r).toEqual({ ok: true, message: 'Removed' });
     expect(deleteSpend).toHaveBeenCalledTimes(1);
   });
 
