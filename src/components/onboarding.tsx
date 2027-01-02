@@ -7,6 +7,8 @@ import { Alert, Button, Panel, Why } from '@/components/ui';
 import { STEPS, allowsOwnWords, visibleFields, type Field } from '@/lib/onboarding-steps';
 import { saveOnboarding } from '@/lib/actions/onboarding';
 import { DayMapBuilder } from '@/components/day-map-builder';
+import { MicButton } from '@/components/mic-button';
+import { appendDictation } from '@/lib/voice/dictate';
 import type { DayEntry } from '@/lib/engines/day-map';
 import { deriveActivityLevel, estimateBmr, estimateTdee } from '@/lib/engines/energy';
 import { computeEnergyTarget, computeMacros, waterTargetMl } from '@/lib/engines/targets';
@@ -339,22 +341,25 @@ function FieldInput({
       </div>
 
       {canSayOwn && ownOpen ? (
-        <textarea
-          aria-label={`${field.label} — in your own words`}
-          autoFocus
-          rows={2}
-          maxLength={300}
-          value={ownWords}
-          onChange={(e) => onOwnWords(e.target.value)}
-          placeholder="Tell me in your own words"
-          className="mt-2.5 w-full border px-3 py-2.5 text-[15px] outline-none"
-          style={{
-            background: 'var(--surface)',
-            color: 'var(--fg)',
-            borderColor: 'var(--primary)',
-            borderRadius: 'var(--radius-control)',
-          }}
-        />
+        <div className="mt-2.5 flex items-start gap-2">
+          <textarea
+            aria-label={`${field.label} — in your own words`}
+            autoFocus
+            rows={2}
+            maxLength={300}
+            value={ownWords}
+            onChange={(e) => onOwnWords(e.target.value)}
+            placeholder="Tell me in your own words"
+            className="w-full border px-3 py-2.5 text-[15px] outline-none"
+            style={{
+              background: 'var(--surface)',
+              color: 'var(--fg)',
+              borderColor: 'var(--primary)',
+              borderRadius: 'var(--radius-control)',
+            }}
+          />
+          <MicButton onText={(t) => onOwnWords(appendDictation(ownWords ?? '', t, 300))} />
+        </div>
       ) : null}
     </div>
   );

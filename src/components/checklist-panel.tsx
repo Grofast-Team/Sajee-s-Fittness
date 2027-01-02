@@ -5,6 +5,8 @@ import { AlarmClock, Check, Flame, Loader2, Plus, X } from 'lucide-react';
 import { Alert, Button, EmptyState, Field, inputClass, inputStyle } from '@/components/ui';
 import { addChecklistItem, deleteChecklistItem, setChecklistTick } from '@/lib/actions/checklist';
 import type { ChecklistItem } from '@/lib/engines/checklist';
+import { MicButton } from '@/components/mic-button';
+import { appendDictation } from '@/lib/voice/dictate';
 
 /** 'HH:MM' (24h) as '6:00 AM'. */
 export function formatTime(hhmm: string): string {
@@ -212,15 +214,18 @@ function AddForm({ onDone }: { onDone: (r: { ok: boolean; text: string }) => voi
   return (
     <div className="mt-4 space-y-3 border p-4" style={{ borderColor: 'var(--primary-border)', borderRadius: 'var(--radius-control)' }}>
       <Field label="Every day I will…" htmlFor="c-label">
-        <input
-          id="c-label"
-          value={label}
-          onChange={(e) => setLabel(e.target.value)}
-          maxLength={120}
-          placeholder="Walk 30 minutes"
-          className={inputClass}
-          style={inputStyle}
-        />
+        <div className="flex items-center gap-2">
+          <input
+            id="c-label"
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+            maxLength={120}
+            placeholder="Walk 30 minutes"
+            className={inputClass}
+            style={inputStyle}
+          />
+          <MicButton onText={(t) => setLabel((cur) => appendDictation(cur, t, 120))} />
+        </div>
       </Field>
 
       <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[15px]">

@@ -3,6 +3,8 @@
 import { useState, useTransition } from 'react';
 import { Loader2, Send } from 'lucide-react';
 import { Alert, Button, inputClass, inputStyle } from '@/components/ui';
+import { MicButton } from '@/components/mic-button';
+import { appendDictation } from '@/lib/voice/dictate';
 
 interface CoachAnswer {
   kind: string;
@@ -75,6 +77,7 @@ export function CoachChat({ prompts }: { prompts: string[] }) {
             if (e.key === 'Enter' && message.trim() && !pending) ask(message.trim());
           }}
         />
+        <MicButton onText={(t) => setMessage((cur) => appendDictation(cur, t, 500))} />
         <Button aria-label="Send" disabled={pending || !message.trim()} onClick={() => ask(message.trim())}>
           {pending ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Send size={16} aria-hidden />}
         </Button>
