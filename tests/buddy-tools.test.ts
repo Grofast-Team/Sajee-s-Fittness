@@ -67,6 +67,13 @@ describe('save_spend', () => {
     expect(calls.spends).toMatchObject([{ category: 'eating_out', spentOn: '2027-01-01' }]);
   });
 
+  it('keeps a category that fits, with their words as the note', async () => {
+    const { store, calls } = fakeStore();
+    const out = await make(store).save_spend.execute!({ amountRupees: 80, category: 'eating_out', topic: 'Lunch' }, opts);
+    expect(calls.spends).toMatchObject([{ category: 'eating_out', topic: undefined, note: 'Lunch' }]);
+    expect(out).toMatchObject({ ok: true, label: expect.stringContaining('Lunch') });
+  });
+
   it('saves nothing for a zero amount', async () => {
     const { store, calls } = fakeStore();
     const out = await make(store).save_spend.execute!({ amountRupees: 0, topic: 'Petrol' }, opts);

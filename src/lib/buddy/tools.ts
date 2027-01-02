@@ -110,17 +110,21 @@ export function buddyTools(deps: {
       execute: async ({ amountRupees, topic, category, note, day }): Promise<SpendResult> => {
         const amountPaise = rupeesToPaise(amountRupees);
         if (amountPaise === null) return { kind: 'spend', ok: false, error: 'not_an_amount' };
-        // A topic is the person's own name for it; the money rules file it as Other.
-        const cat: SpendCategory = topic ? 'other' : (category ?? 'other');
+        // A category that fits wins; their own words then go in the note.
+        // With no category, their words become an own topic under Other.
+        const cat: SpendCategory = category ?? 'other';
+        const ownTopic = category && category !== 'other' ? undefined : topic;
+        const fullNote = ownTopic || !topic ? note : [topic, note].filter(Boolean).join(' — ').slice(0, 200);
         const saved = await store.insertSpend({
           amountPaise,
           category: cat,
-          topic,
-          note,
+          topic: ownTopic,
+          note: fullNote,
           spentOn: resolveDay(day, todayIso),
         });
         if (!saved.ok) return { kind: 'spend', ok: false, error: saved.error };
-        return { kind: 'spend', ok: true, spendId: saved.id, label: topic ?? categoryLabel(cat), amountPaise };
+        const label = ownTopic ?? (topic ? `${categoryLabel(cat)} · ${topic}` : categoryLabel(cat));
+        return { kind: 'spend', ok: true, spendId: saved.id, label, amountPaise };
       },
     }),
 
