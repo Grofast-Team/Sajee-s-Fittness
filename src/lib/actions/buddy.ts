@@ -39,6 +39,8 @@ export async function undoBuddySave(
     .select('id, parts')
     .eq('id', parsed.data.messageId)
     .eq('user_id', me.userId)
+    // Only Buddy's replies carry real tool results.
+    .eq('role', 'assistant')
     .maybeSingle();
   const parts = (msg?.parts as Part[] | undefined) ?? [];
   const index = parts.findIndex(

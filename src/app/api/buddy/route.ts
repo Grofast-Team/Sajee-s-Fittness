@@ -70,10 +70,12 @@ export async function POST(req: Request) {
     ctx.interview.status === 'not_started' || ctx.interview.status === 'in_progress' ? 'interview' : 'chat';
   const tools = buddyTools({ store: supabaseBuddyStore(supabase, userId), todayIso, memorySource });
 
-  const userMessage = {
+  // Rebuilt from the checked text only: whatever else the request carried
+  // (made-up tool results, files, links) never reaches the model or the history.
+  const userMessage: UIMessage = {
     id: incoming.id,
-    role: 'user' as const,
-    parts: kickoff ? [{ type: 'text' as const, text: KICKOFF_PROMPT }] : (incoming.parts as UIMessage['parts']),
+    role: 'user',
+    parts: [{ type: 'text', text: kickoff ? KICKOFF_PROMPT : said }],
   };
 
   let messages: UIMessage[];
@@ -107,11 +109,17 @@ export async function POST(req: Request) {
     generateMessageId: createIdGenerator({ prefix: 'bmsg', size: 16 }),
     onError: () => "I couldn't reply just now — try again.",
     onFinish: async ({ responseMessage }) => {
-      const save = (m: UIMessage) =>
-        supabase.from('buddy_messages').upsert({ id: m.id, user_id: userId, role: m.role, parts: m.parts });
-      // In order, so created_at keeps the conversation's order.
-      if (!kickoff) await save({ ...incoming, parts: incoming.parts as UIMessage['parts'] });
-      await save(responseMessage);
+      // In order, so created_at keeps the conversation's order. The user row is
+      // inserted, never upserted: its id comes from the client, and must not be
+      // able to overwrite an existing message.
+      if (!kickoff) {
+        await supabase
+          .from('buddy_messages')
+          .insert({ id: userMessage.id, user_id: userId, role: 'user', parts: userMessage.parts });
+      }
+      await supabase
+        .from('buddy_messages')
+        .upsert({ id: responseMessage.id, user_id: userId, role: 'assistant', parts: responseMessage.parts });
     },
   });
 }

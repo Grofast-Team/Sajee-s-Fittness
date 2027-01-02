@@ -11,6 +11,7 @@ vi.mock('@/lib/actions/food', () => ({ deleteFoodLog }));
 type Part = { type: string; toolCallId?: string; output?: Record<string, unknown> };
 const db = vi.hoisted(() => ({
   message: null as null | { id: string; parts: Part[] },
+  filters: [] as [string, unknown][],
   deletedTables: [] as string[],
 }));
 
@@ -19,7 +20,10 @@ const client = {
   from(table: string) {
     const q = {
       select: () => q,
-      eq: () => q,
+      eq: (col: string, v: unknown) => {
+        db.filters.push([col, v]);
+        return q;
+      },
       maybeSingle: async () => ({ data: db.message }),
       update: (row: { parts: Part[] }) => {
         if (db.message) db.message = { ...db.message, parts: row.parts };
@@ -43,6 +47,7 @@ beforeEach(() => {
   deleteSpend.mockClear();
   deleteFoodLog.mockClear();
   db.deletedTables.length = 0;
+  db.filters.length = 0;
   db.message = {
     id: 'bmsg-1',
     parts: [
@@ -68,6 +73,12 @@ describe('undoBuddySave', () => {
     expect(r).toEqual({ ok: true, message: 'Removed' });
     expect(deleteSpend).toHaveBeenCalledWith(SPEND_ID);
     expect(db.message!.parts[1].output!.undone).toBe(true);
+  });
+
+  it("only looks at Buddy's own messages, never the user's", async () => {
+    const { undoBuddySave } = await import('@/lib/actions/buddy');
+    await undoBuddySave({ messageId: 'bmsg-1', toolCallId: 'c-spend' });
+    expect(db.filters).toContainEqual(['role', 'assistant']);
   });
 
   it('removes a meal through the food log', async () => {
