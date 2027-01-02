@@ -43,4 +43,10 @@ describe('buildBuddySystem', () => {
   it('says so when it knows nothing yet', () => {
     expect(buildBuddySystem({ ...base, memories: [] })).toMatch(/nothing saved yet/i);
   });
+
+  it('mentions today\'s totals only when asked, and never talks about limits it was not given', () => {
+    const s = buildBuddySystem(base);
+    expect(s).toMatch(/only if they ask/i);
+    expect(s).not.toMatch(/over a limit/i);
+  });
 });
