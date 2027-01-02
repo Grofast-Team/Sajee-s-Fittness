@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#2a0a47" />
+    <title>My Buddy</title>
+    <!--
+      Shown by the Android shell (capacitor server.errorPath) when the live site
+      cannot be reached. It is served from inside the app, so it works with no
+      network at all. No web fonts, no external files: everything is inline.
+      It retries on its own as soon as the phone is back online.
+    -->
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; }
+      body {
+        font-family: Poppins, ui-sans-serif, system-ui, sans-serif;
+        background: #f1eff4; color: #1c0f2b;
+        display: flex; flex-direction: column;
+      }
+      .band {
+        background: linear-gradient(160deg, #2a0a47 0%, #3d1163 100%);
+        color: #fff; padding: 64px 24px 88px; text-align: center;
+        border-radius: 0 0 32px 32px;
+      }
+      .band h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+      .card {
+        margin: -56px 20px 0; background: #fff; border: 1px solid #cdb6e6;
+        border-radius: 24px; padding: 32px 24px; text-align: center;
+        box-shadow: 0 12px 32px rgb(42 10 71 / 0.12);
+      }
+      .icon {
+        width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 999px;
+        background: #ede4f7; display: grid; place-items: center;
+      }
+      h2 { margin: 0 0 8px; font-size: 20px; font-weight: 600; }
+      p { margin: 0 0 24px; color: #5b4b6e; line-height: 1.5; }
+      button {
+        width: 100%; border: 0; border-radius: 999px; padding: 16px;
+        background: #3d1163; color: #fff; font: inherit; font-weight: 600; font-size: 16px;
+      }
+      button:active { background: #2a0a47; }
+      button[disabled] { opacity: 0.7; }
+      .hint { margin-top: 16px; font-size: 13px; color: #8a7a9c; }
+    </style>
+  </head>
+  <body>
+    <div class="band"><h1>My Buddy</h1></div>
+    <main class="card">
+      <div class="icon" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#3d1163"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h.01" /><path d="M8.5 16.43a5 5 0 0 1 7 0" />
+          <path d="M5 12.86a10 10 0 0 1 5.17-2.69" /><path d="M19 12.86a10 10 0 0 0-2-1.43" />
+          <path d="M2 8.82a15 15 0 0 1 4.18-2.65" /><path d="M22 8.82a15 15 0 0 0-11.29-3.76" />
+          <path d="m2 2 20 20" />
+        </svg>
+      </div>
+      <h2>No internet</h2>
+      <p>Check your data or Wi-Fi. I'll open again by myself once you're back.</p>
+      <button id="retry" type="button">Try again</button>
+      <div class="hint" id="hint" aria-live="polite"></div>
+    </main>
+    <script>
+      (function () {
+        var button = document.getElementById('retry');
+        var hint = document.getElementById('hint');
+        var busy = false;
+
+        // Ask the live site if it's reachable before leaving this page, so a
+        // failed retry doesn't flash the grey browser error again.
+        function attempt(manual) {
+          if (busy) return;
+          busy = true;
+          if (manual) { button.disabled = true; button.textContent = 'Checking…'; }
+          fetch('/login?ping=' + Date.now(), { method: 'HEAD', cache: 'no-store' })
+            .then(function (res) {
+              if (res.status < 500) { location.replace('/dashboard'); return; }
+              throw new Error('down');
+            })
+            .catch(function () {
+              if (manual) hint.textContent = 'Still no connection. Trying again in a moment.';
+            })
+            .then(function () {
+              busy = false;
+              button.disabled = false;
+              button.textContent = 'Try again';
+            });
+        }
+
+        button.addEventListener('click', function () { attempt(true); });
+        window.addEventListener('online', function () { attempt(false); });
+        setInterval(function () { attempt(false); }, 5000);
+      })();
+    </script>
+  </body>
+</html>

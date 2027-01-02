@@ -51,6 +51,12 @@ const config: CapacitorConfig = {
     url: serverUrl,
     cleartext: false,
     androidScheme: 'https',
+    /*
+     * When the live site can't be reached (no data, DNS failure), Android shows
+     * this page from inside the app instead of the WebView's grey error screen.
+     * It retries by itself once the connection is back.
+     */
+    errorPath: 'offline.html',
   },
 
   plugins: {
