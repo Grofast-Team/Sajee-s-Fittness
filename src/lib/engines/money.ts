@@ -210,6 +210,38 @@ export interface Spend {
   amountPaise: number;
   category: string;
   spentOn: string;
+  /** The person's own name for it ("Petrol"). Groups and labels the spend when set. */
+  topic?: string | null;
+}
+
+/**
+ * The key a spend is grouped under in a breakdown: its own topic when it has
+ * one (case and spacing ignored, so "petrol" and "Petrol " are one line),
+ * otherwise its category.
+ */
+export function spendGroupKey(s: { category: string; topic?: string | null }): string {
+  const topic = s.topic?.trim().replace(/\s+/g, ' ');
+  return topic ? `topic:${topic.toLowerCase()}` : s.category;
+}
+
+/** Unique topics, newest first, case and spacing ignored. */
+export function uniqueTopics(topics: (string | null | undefined)[], max = 6): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of topics) {
+    const t = raw?.trim().replace(/\s+/g, ' ');
+    if (!t || seen.has(t.toLowerCase())) continue;
+    seen.add(t.toLowerCase());
+    out.push(t);
+    if (out.length === max) break;
+  }
+  return out;
+}
+
+/** What to call a spend: its own topic when it has one, otherwise the category's name. */
+export function spendLabel(s: { category: string; topic?: string | null }): string {
+  const topic = s.topic?.trim().replace(/\s+/g, ' ');
+  return topic || categoryLabel(s.category);
 }
 
 export interface CategoryTotal {
@@ -259,15 +291,20 @@ export function summariseMonth(
     .reduce((sum, s) => sum + s.amountPaise, 0);
   const totalPaise = spends.reduce((sum, s) => sum + s.amountPaise, 0);
 
+  // Grouped by topic when a spend has one, so "Petrol" is its own line rather
+  // than disappearing into "Other". The first spelling seen names the line.
   const grouped = new Map<string, number>();
+  const names = new Map<string, string>();
   for (const s of spends) {
-    grouped.set(s.category, (grouped.get(s.category) ?? 0) + s.amountPaise);
+    const key = spendGroupKey(s);
+    grouped.set(key, (grouped.get(key) ?? 0) + s.amountPaise);
+    if (!names.has(key)) names.set(key, spendLabel(s));
   }
 
   const byCategory: CategoryTotal[] = [...grouped.entries()]
     .map(([category, paise]) => ({
       category,
-      label: categoryLabel(category),
+      label: names.get(category) ?? categoryLabel(category),
       paise,
       share: totalPaise > 0 ? paise / totalPaise : 0,
     }))

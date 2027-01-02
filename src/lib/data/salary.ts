@@ -14,7 +14,7 @@ export interface SalaryView {
   /** Existing sources, so the entry form can offer them. */
   sources: { id: string; label: string; kind: string }[];
   /** Spends that are still unclassified, largest first — the ones worth asking about. */
-  unclassified: { id: string; category: string; amountPaise: number; note: string | null; spentOn: string }[];
+  unclassified: { id: string; category: string; topic: string | null; amountPaise: number; note: string | null; spentOn: string }[];
 }
 
 /**
@@ -50,7 +50,7 @@ export async function getSalaryView(windowStart: string, windowEnd: string): Pro
       .gte('received_on', yearAgo),
     supabase
       .from('spends')
-      .select('id, amount_paise, category, intent, note, spent_on')
+      .select('id, amount_paise, category, topic, intent, note, spent_on')
       .eq('user_id', userId)
       .gte('spent_on', windowStart)
       .lt('spent_on', windowEnd),
@@ -80,6 +80,7 @@ export async function getSalaryView(windowStart: string, windowEnd: string): Pro
     spends: spends.map((s) => ({
       amountPaise: Number(s.amount_paise),
       category: s.category as string,
+      topic: (s.topic as string) ?? null,
       intent: (s.intent as Intent | null) ?? null,
     })),
   });
@@ -100,6 +101,7 @@ export async function getSalaryView(windowStart: string, windowEnd: string): Pro
     .map((s) => ({
       id: s.id as string,
       category: s.category as string,
+      topic: (s.topic as string) ?? null,
       amountPaise: Number(s.amount_paise),
       note: (s.note as string) ?? null,
       spentOn: s.spent_on as string,

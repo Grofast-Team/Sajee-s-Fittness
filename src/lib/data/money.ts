@@ -3,6 +3,7 @@ import { supabaseConfigured } from '@/lib/config';
 import {
   monthWindow,
   summariseMonth,
+  uniqueTopics,
   type MonthSummary,
   type MonthWindow,
 } from '@/lib/engines/money';
@@ -22,6 +23,8 @@ export interface SpendRow {
   category: string;
   note: string | null;
   spentOn: string;
+  /** The person's own name for it, shown instead of the category. */
+  topic: string | null;
   /** Set when this spend settled a recurring commitment. Its category is locked. */
   commitmentId: string | null;
   intent: string | null;
@@ -35,9 +38,11 @@ export interface MoneyMonthView {
   summary: MonthSummary;
   recent: SpendRow[];
   monthStartDay: number;
+  /** Topics the person has used lately, newest first, for one-tap reuse. */
+  recentTopics: string[];
 }
 
-const SAMPLE_SPEND_ROWS: Omit<SpendRow, 'commitmentId' | 'intent' | 'savingsGoalId'>[] = [
+const SAMPLE_SPEND_ROWS: Omit<SpendRow, 'commitmentId' | 'intent' | 'savingsGoalId' | 'topic'>[] = [
   { id: 's1', amountPaise: 1250000, category: 'rent', note: null, spentOn: '2026-09-01' },
   { id: 's2', amountPaise: 34000, category: 'groceries', note: 'Weekly vegetables', spentOn: '2026-09-03' },
   { id: 's3', amountPaise: 18000, category: 'eating_out', note: null, spentOn: '2026-09-04' },
@@ -48,6 +53,7 @@ const SAMPLE_SPEND_ROWS: Omit<SpendRow, 'commitmentId' | 'intent' | 'savingsGoal
 
 const SAMPLE_SPENDS: SpendRow[] = SAMPLE_SPEND_ROWS.map((s) => ({
   ...s,
+  topic: null,
   commitmentId: null,
   intent: null,
   savingsGoalId: null,
@@ -73,7 +79,7 @@ export async function getMoneyMonth(): Promise<MoneyMonthView> {
 
   const { data: rows } = await supabase
     .from('spends')
-    .select('id, amount_paise, category, note, spent_on, commitment_id, intent, savings_goal_id')
+    .select('id, amount_paise, category, note, topic, spent_on, commitment_id, intent, savings_goal_id')
     .eq('user_id', auth.user.id)
     .gte('spent_on', window.start)
     .lt('spent_on', window.end)
@@ -87,18 +93,32 @@ export async function getMoneyMonth(): Promise<MoneyMonthView> {
     amountPaise: Number(r.amount_paise),
     category: r.category as string,
     note: (r.note as string) ?? null,
+    topic: (r.topic as string) ?? null,
     spentOn: r.spent_on as string,
     commitmentId: (r.commitment_id as string) ?? null,
     intent: (r.intent as string) ?? null,
     savingsGoalId: (r.savings_goal_id as string) ?? null,
   }));
 
+  // Topics from the last few months, not just this one: "Petrol" used on the
+  // 28th should still be one tap away on the 2nd.
+  const since = new Date(today.getTime() - 120 * 86_400_000).toISOString().slice(0, 10);
+  const { data: topicRows } = await supabase
+    .from('spends')
+    .select('topic')
+    .eq('user_id', auth.user.id)
+    .not('topic', 'is', null)
+    .gte('spent_on', since)
+    .order('created_at', { ascending: false })
+    .limit(200);
+
   return {
     isSample: false,
     window,
     monthStartDay,
+    recentTopics: uniqueTopics((topicRows ?? []).map((r) => r.topic as string)),
     summary: summariseMonth(
-      spends.map((s) => ({ amountPaise: s.amountPaise, category: s.category, spentOn: s.spentOn })),
+      spends.map((s) => ({ amountPaise: s.amountPaise, category: s.category, spentOn: s.spentOn, topic: s.topic })),
       window,
       settings?.monthly_limit_paise == null ? null : Number(settings.monthly_limit_paise),
     ),
@@ -112,6 +132,7 @@ function sample(today: Date): MoneyMonthView {
     isSample: true,
     window,
     monthStartDay: 1,
+    recentTopics: [],
     summary: summariseMonth(
       SAMPLE_SPENDS.map((s) => ({
         amountPaise: s.amountPaise,

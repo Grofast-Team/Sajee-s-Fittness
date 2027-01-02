@@ -32,7 +32,7 @@ function CategoryBar({ category, totalPaise }: { category: CategoryTotal; totalP
     <div>
       <div className="flex items-baseline justify-between gap-3">
         <span className="min-w-0 truncate text-sm font-medium">
-          <span aria-hidden>{EMOJI.get(category.category as never) ?? '•'}</span> {category.label}
+          <span aria-hidden>{category.category.startsWith('topic:') ? '✎' : (EMOJI.get(category.category as never) ?? '•')}</span> {category.label}
         </span>
         <span className="data shrink-0 text-sm">
           <span style={{ fontWeight: 600 }}>{formatRupees(category.paise)}</span>
@@ -215,7 +215,7 @@ export default async function MoneyPage() {
 
           <Panel>
             <Section title="Add a spend">
-              <SpendEntry canSave={!view.isSample} />
+              <SpendEntry canSave={!view.isSample} recentTopics={view.recentTopics} />
             </Section>
           </Panel>
 

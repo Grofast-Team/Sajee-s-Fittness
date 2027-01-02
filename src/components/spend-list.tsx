@@ -5,8 +5,8 @@ import { Loader2, Pencil, Trash2 } from 'lucide-react';
 import { Alert, Button, Field, inputClass, inputStyle } from '@/components/ui';
 import {
   CATEGORIES,
-  categoryLabel,
   formatRupees,
+  spendLabel,
   parseAmountToPaise,
   type SpendCategory,
 } from '@/lib/engines/money';
@@ -69,7 +69,7 @@ export function SpendList({ spends, canEdit }: { spends: SpendRow[]; canEdit: bo
 
       <ul>
         {spends.map((s) => {
-          const label = `${categoryLabel(s.category)} ${formatRupees(s.amountPaise)}`;
+          const label = `${spendLabel(s)} ${formatRupees(s.amountPaise)}`;
 
           return (
             <li
@@ -91,7 +91,7 @@ export function SpendList({ spends, canEdit }: { spends: SpendRow[]; canEdit: bo
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <span className="text-sm">
-                        {EMOJI.get(s.category as SpendCategory) ?? '•'} {categoryLabel(s.category)}
+                        {s.topic ? '✎' : (EMOJI.get(s.category as SpendCategory) ?? '•')} {spendLabel(s)}
                       </span>
                       {s.note ? (
                         <span className="ml-2 text-[13px]" style={{ color: 'var(--fg-subtle)' }}>

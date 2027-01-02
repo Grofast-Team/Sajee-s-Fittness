@@ -18,6 +18,8 @@ export const spendInputSchema = z.object({
   amountPaise: z.number().int().positive().max(100_000_000_000),
   category: z.enum(SPEND_CATEGORY_IDS),
   note: z.string().trim().max(200).optional(),
+  /** The person's own name for it ("Petrol") when no category fits. */
+  topic: z.string().trim().min(1).max(40).optional(),
   spentOn: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -65,6 +67,7 @@ export async function insertSpends(
       amount_paise: s.amountPaise,
       category: s.category,
       note: s.note || null,
+      topic: s.topic || null,
       spent_on: s.spentOn ?? today,
       savings_goal_id: inputs[i].savingsGoalId ?? null,
     };

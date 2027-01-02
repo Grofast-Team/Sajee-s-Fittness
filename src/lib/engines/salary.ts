@@ -1,4 +1,4 @@
-import { categoryLabel } from '@/lib/engines/money';
+import { categoryLabel, spendGroupKey, spendLabel } from '@/lib/engines/money';
 
 /**
  * "Where did my salary go?"
@@ -52,6 +52,8 @@ export function intentFor(category: string, override: Intent | null): Intent | n
 export interface SpendForSalary {
   amountPaise: number;
   category: string;
+  /** The person's own name for it; gives it its own line in the breakdown. */
+  topic?: string | null;
   intent: Intent | null;
 }
 
@@ -126,13 +128,16 @@ export function whereDidItGo(input: SalaryInput): SalaryBreakdown {
 
   const byIntent = { obligation: 0, need: 0, want: 0, savings: 0, unclassified: 0 };
   const byCategoryMap = new Map<string, number>();
+  const names = new Map<string, string>();
 
   for (const spend of input.spends) {
     const intent = intentFor(spend.category, spend.intent);
     if (intent === null) byIntent.unclassified += spend.amountPaise;
     else byIntent[intent] += spend.amountPaise;
 
-    byCategoryMap.set(spend.category, (byCategoryMap.get(spend.category) ?? 0) + spend.amountPaise);
+    const key = spendGroupKey(spend);
+    byCategoryMap.set(key, (byCategoryMap.get(key) ?? 0) + spend.amountPaise);
+    if (!names.has(key)) names.set(key, spendLabel(spend));
   }
 
   const savedPaise = byIntent.savings;
@@ -141,7 +146,7 @@ export function whereDidItGo(input: SalaryInput): SalaryBreakdown {
   const unaccountedPaise = availablePaise - totalOut;
 
   const byCategory: BreakdownLine[] = [...byCategoryMap.entries()]
-    .map(([key, paise]) => ({ key, label: categoryLabel(key), paise, share: share(paise) }))
+    .map(([key, paise]) => ({ key, label: names.get(key) ?? categoryLabel(key), paise, share: share(paise) }))
     .sort((a, b) => b.paise - a.paise);
 
   const observations: string[] = [];

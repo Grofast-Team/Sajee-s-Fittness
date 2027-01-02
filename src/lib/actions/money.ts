@@ -150,7 +150,8 @@ export async function updateSpend(input: unknown): Promise<MoneyResult> {
     .from('spends')
     .update({
       ...(patch.amountPaise !== undefined ? { amount_paise: patch.amountPaise } : {}),
-      ...(patch.category !== undefined ? { category: patch.category } : {}),
+      // Picking a real category replaces the person's own topic for it.
+      ...(patch.category !== undefined ? { category: patch.category, topic: null } : {}),
       ...(patch.note !== undefined ? { note: patch.note } : {}),
       ...(patch.spentOn !== undefined ? { spent_on: patch.spentOn } : {}),
       ...(patch.intent !== undefined ? { intent: patch.intent } : {}),

@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react';
 import { Loader2, Plus } from 'lucide-react';
 import { Alert, Button, Field, Section, Why, inputClass, inputStyle } from '@/components/ui';
-import { categoryLabel, formatRupees } from '@/lib/engines/money';
+import { formatRupees, spendLabel } from '@/lib/engines/money';
 import type { SalaryView } from '@/lib/data/salary';
 import { classifySpend, recordIncome } from '@/lib/actions/income';
 
@@ -319,7 +319,7 @@ function Classify({ items }: { items: SalaryView['unclassified'] }) {
             className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
           >
             <span className="min-w-0 text-sm">
-              {categoryLabel(item.category)}
+              {spendLabel(item)}
               {item.note ? (
                 <span style={{ color: 'var(--fg-subtle)' }}> · {item.note}</span>
               ) : null}{' '}
